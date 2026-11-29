@@ -1,0 +1,344 @@
+using System;
+using System.IO;
+using System.Media;
+using System.Collections.Generic;
+using Kit;
+
+// 棱镜破壁的程序化音效与配乐：启动时合成 WAV 到临时目录再加载，零外部素材。
+// 风格：明亮的方波/三角波电子音色 + 112 BPM 合成器循环。
+public class BkSfx {
+    const int Rate = 22050;
+    static bool ok;
+    static bool muted;
+    static AudioClip sClick;
+    static AudioClip sPaddle;
+    static AudioClip sSteel;
+    static AudioClip sBreak;
+    static AudioClip sBoom;
+    static AudioClip sPower;
+    static AudioClip sBad;
+    static AudioClip sLaser;
+    static AudioClip sLose;
+    static AudioClip sClear;
+    static AudioClip sOver;
+    static AudioClip sLaunch;
+    static AudioClip sPulse;
+    static AudioClip sStar;
+    static AudioClip sShot;
+    static AudioClip sBossHit;
+    static AudioClip sAchieve;
+    static AudioClip sPortal;
+    public static double sfxVol = 0.8;
+    public static double musicVol = 0.7;
+    static List<AudioClip> notes;
+    static AudioClip music;
+    static AudioVoice musicVoice;
+    static KRng rng;
+
+    public static void Init() {
+        if (Environment.GetEnvironmentVariable("KIT_MUTE") == "1") { BkSfx.muted = true; return; }
+        if (!Audio.Open()) { return; }
+        BkSfx.rng = new KRng(777);
+        string dir = Path.Combine(Path.GetTempPath(), "zan-prism-sfx-v1");
+        if (!Directory.Exists(dir)) { Directory.CreateDirectory(dir); }
+        BkSfx.sClick = BkSfx.Make(dir, "click", BkSfx.Blip(1320, 0.05, 1, 0.4));
+        BkSfx.sPaddle = BkSfx.Make(dir, "paddle", BkSfx.SynPaddle());
+        BkSfx.sSteel = BkSfx.Make(dir, "steel", BkSfx.Metal());
+        BkSfx.sBreak = BkSfx.Make(dir, "break", BkSfx.Crunch(0.22));
+        BkSfx.sBoom = BkSfx.Make(dir, "boom", BkSfx.SynBoom(0.8));
+        BkSfx.sPower = BkSfx.Make(dir, "power", BkSfx.Arp(new double[] { 523.25, 659.25, 783.99, 1046.5, 1318.5 }, 0.06, 0.12));
+        BkSfx.sBad = BkSfx.Make(dir, "bad", BkSfx.Arp(new double[] { 392.0, 311.1, 233.1 }, 0.09, 0.16));
+        BkSfx.sLaser = BkSfx.Make(dir, "laser", BkSfx.Sweep(1900, 420, 0.13, 1, 0.32));
+        BkSfx.sLose = BkSfx.Make(dir, "lose", BkSfx.Sweep(660, 90, 0.7, 2, 0.38));
+        BkSfx.sLaunch = BkSfx.Make(dir, "launch", BkSfx.Sweep(300, 900, 0.12, 3, 0.4));
+        BkSfx.sPulse = BkSfx.Make(dir, "pulse", BkSfx.Sweep(500, 1600, 0.09, 1, 0.22));
+        BkSfx.sStar = BkSfx.Make(dir, "star", BkSfx.Arp(new double[] { 1567.98, 2093.0 }, 0.07, 0.3));
+        BkSfx.sClear = BkSfx.Make(dir, "clear", BkSfx.Arp(new double[] { 523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5 }, 0.09, 0.5));
+        BkSfx.sOver = BkSfx.Make(dir, "over", BkSfx.Arp(new double[] { 440.0, 392.0, 349.23, 293.66, 220.0 }, 0.16, 0.6));
+        BkSfx.sShot = BkSfx.Make(dir, "shot", BkSfx.Sweep(1200, 300, 0.18, 2, 0.3));
+        BkSfx.sBossHit = BkSfx.Make(dir, "bosshit", BkSfx.Crunch(0.3));
+        BkSfx.sAchieve = BkSfx.Make(dir, "achieve", BkSfx.Arp(new double[] { 783.99, 987.77, 1174.66, 1567.98 }, 0.07, 0.45));
+        BkSfx.sPortal = BkSfx.Make(dir, "portal", BkSfx.Sweep(400, 1400, 0.16, 0, 0.25));
+        double[] scale = new double[] { 523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.5, 1567.98, 1760.0, 2093.0, 2349.3 };
+        BkSfx.notes = new List<AudioClip>();
+        for (int i = 0; i < scale.Length; i = i + 1) {
+            BkSfx.notes.Add(BkSfx.Make(dir, "n" + Convert.ToString(i), BkSfx.Blip(scale[i], 0.16, 1, 0.34)));
+        }
+        BkSfx.music = BkSfx.Make(dir, "music", BkSfx.Music());
+        BkSfx.ok = true;
+    }
+
+    static AudioClip Make(string dir, string name, float[] pcm) {
+        string path = Path.Combine(dir, name + ".wav");
+        File.WriteAllBytes(path, BkSfx.Wav(pcm));
+        return AudioClip.LoadWav(path);
+    }
+    static void P(AudioClip c, double gain) {
+        if (!BkSfx.ok || BkSfx.muted || c == null || !c.IsValid()) { return; }
+        c.Play(gain * BkSfx.sfxVol, 0);
+    }
+    public static void Click() { BkSfx.P(BkSfx.sClick, 0.4); }
+    public static void Paddle() { BkSfx.P(BkSfx.sPaddle, 0.55); }
+    public static void Steel() { BkSfx.P(BkSfx.sSteel, 0.4); }
+    public static void Break() { BkSfx.P(BkSfx.sBreak, 0.5); }
+    public static void Boom() { BkSfx.P(BkSfx.sBoom, 0.75); }
+    public static void Power() { BkSfx.P(BkSfx.sPower, 0.5); }
+    public static void Bad() { BkSfx.P(BkSfx.sBad, 0.5); }
+    public static void Laser() { BkSfx.P(BkSfx.sLaser, 0.28); }
+    public static void Lose() { BkSfx.P(BkSfx.sLose, 0.6); }
+    public static void Clear() { BkSfx.P(BkSfx.sClear, 0.6); }
+    public static void Over() { BkSfx.P(BkSfx.sOver, 0.6); }
+    public static void Launch() { BkSfx.P(BkSfx.sLaunch, 0.45); }
+    public static void Pulse() { BkSfx.P(BkSfx.sPulse, 0.35); }
+    public static void Shot() { BkSfx.P(BkSfx.sShot, 0.4); }
+    public static void BossHit() { BkSfx.P(BkSfx.sBossHit, 0.6); }
+    public static void Achieve() { BkSfx.P(BkSfx.sAchieve, 0.55); }
+    public static void Portal() { BkSfx.P(BkSfx.sPortal, 0.4); }
+    public static void SetMusic(double v) { BkSfx.musicVol = v; if (BkSfx.musicVoice != null) { BkSfx.musicVoice.SetGain(0.3 * v); } }
+    public static void Star() { BkSfx.P(BkSfx.sStar, 0.5); }
+    public static void Note(int step) {
+        if (!BkSfx.ok) { return; }
+        int i = step;
+        if (i < 0) { i = 0; }
+        if (i >= BkSfx.notes.Count) { i = BkSfx.notes.Count - 1; }
+        BkSfx.P(BkSfx.notes[i], 0.42);
+    }
+    public static void StartMusic() {
+        if (!BkSfx.ok || BkSfx.musicVoice != null) { return; }
+        BkSfx.musicVoice = BkSfx.music.PlayLooping(0.3 * BkSfx.musicVol);
+        if (BkSfx.muted) { Audio.SetVolume(0.0); }
+    }
+    public static bool ToggleMute() {
+        BkSfx.muted = !BkSfx.muted;
+        if (BkSfx.ok) { Audio.SetVolume(BkSfx.muted ? 0.0 : 1.0); }
+        return BkSfx.muted;
+    }
+    public static bool Muted() { return BkSfx.muted; }
+
+    // ---------- 合成 ----------
+    static float[] Buf(double sec) { return new float[(int)(sec * Rate)]; }
+
+    // wave: 0 正弦 1 柔方波 2 锯齿 3 三角
+    static double Osc(int wave, double ph) {
+        double f = ph - Math.Floor(ph);
+        if (wave == 0) { return Math.Sin(2 * Math.PI * f); }
+        if (wave == 1) { return BkSfx.Tanh(Math.Sin(2 * Math.PI * f) * 4) * 0.8; }
+        if (wave == 2) { return (f * 2 - 1) * 0.8; }
+        return (f < 0.5 ? f * 4 - 1 : 3 - f * 4);
+    }
+
+    static float[] Blip(double f, double sec, int wave, double amp) {
+        float[] b = BkSfx.Buf(sec);
+        double ph = 0;
+        for (int i = 0; i < b.Length; i = i + 1) {
+            double t = (double)i / Rate;
+            ph = ph + f / Rate;
+            double env = Math.Exp(-t * 26) * (t < 0.003 ? t / 0.003 : 1);
+            double v = BkSfx.Osc(wave, ph) * 0.6 + Math.Sin(2 * Math.PI * ph * 2) * 0.25 * Math.Exp(-t * 50);
+            b[i] = (float)(v * env * amp);
+        }
+        return b;
+    }
+    static float[] SynPaddle() {
+        float[] b = BkSfx.Buf(0.14);
+        double ph = 0;
+        for (int i = 0; i < b.Length; i = i + 1) {
+            double t = (double)i / Rate;
+            double f = 220 + 260 * Math.Exp(-t * 40);
+            ph = ph + f / Rate;
+            double env = Math.Exp(-t * 22);
+            b[i] = (float)(BkSfx.Osc(3, ph) * env * 0.6);
+        }
+        return b;
+    }
+    static float[] Metal() {
+        float[] b = BkSfx.Buf(0.25);
+        for (int i = 0; i < b.Length; i = i + 1) {
+            double t = (double)i / Rate;
+            double v = Math.Sin(2 * Math.PI * 1850 * t) * 0.5 + Math.Sin(2 * Math.PI * 2790 * t) * 0.3 + Math.Sin(2 * Math.PI * 4110 * t) * 0.2;
+            b[i] = (float)(v * Math.Exp(-t * 18) * 0.4);
+        }
+        return b;
+    }
+    static float[] Crunch(double sec) {
+        float[] b = BkSfx.Buf(sec);
+        double lp = 0;
+        double ph = 0;
+        for (int i = 0; i < b.Length; i = i + 1) {
+            double t = (double)i / Rate;
+            double n = BkSfx.rng.Unit() * 2 - 1;
+            lp = lp + (n - lp) * 0.4;
+            ph = ph + (700 * Math.Exp(-t * 18) + 120) / Rate;
+            double v = lp * Math.Exp(-t * 28) * 0.8 + BkSfx.Osc(1, ph) * Math.Exp(-t * 20) * 0.35;
+            b[i] = (float)(v * 0.7);
+        }
+        return b;
+    }
+    static float[] SynBoom(double sec) {
+        float[] b = BkSfx.Buf(sec);
+        double lp = 0;
+        double lp2 = 0;
+        for (int i = 0; i < b.Length; i = i + 1) {
+            double t = (double)i / Rate;
+            double n = BkSfx.rng.Unit() * 2 - 1;
+            lp = lp + (n - lp) * (0.08 + 0.3 * Math.Exp(-t * 12));
+            lp2 = lp2 + (lp - lp2) * 0.3;
+            double sub = Math.Sin(2 * Math.PI * (70 * Math.Exp(-t * 4) + 32) * t) * Math.Exp(-t * 5);
+            b[i] = (float)(BkSfx.Tanh((lp2 * 3 * Math.Exp(-t * 5) + sub) * 1.4) * 0.8);
+        }
+        return b;
+    }
+    static float[] Sweep(double f0, double f1, double sec, int wave, double amp) {
+        float[] b = BkSfx.Buf(sec);
+        double ph = 0;
+        for (int i = 0; i < b.Length; i = i + 1) {
+            double t = (double)i / Rate;
+            double k = t / sec;
+            double f = f0 * Math.Pow(f1 / f0, k);
+            ph = ph + f / Rate;
+            double env = (1 - k) * (t < 0.004 ? t / 0.004 : 1);
+            b[i] = (float)(BkSfx.Osc(wave, ph) * env * amp);
+        }
+        return b;
+    }
+    static float[] Arp(double[] fs, double step, double tail) {
+        double sec = fs.Length * step + tail;
+        float[] b = BkSfx.Buf(sec);
+        for (int k = 0; k < fs.Length; k = k + 1) {
+            BkSfx.Tone(b, k * step, fs[k], step + tail, 1, 0.32, 9);
+            BkSfx.Tone(b, k * step, fs[k] * 2, step + tail * 0.5, 0, 0.12, 14);
+        }
+        return b;
+    }
+    static void Tone(float[] dst, double at, double f, double dur, int wave, double amp, double decay) {
+        int off = (int)(at * Rate);
+        int n = (int)(dur * Rate);
+        double ph = 0;
+        for (int i = 0; i < n; i = i + 1) {
+            int j = off + i;
+            if (j >= dst.Length) { j = j - dst.Length; }
+            if (j < 0 || j >= dst.Length) { continue; }
+            double t = (double)i / Rate;
+            ph = ph + f / Rate;
+            double env = Math.Exp(-t * decay) * (t < 0.005 ? t / 0.005 : 1);
+            double rel = (double)(n - i) / (Rate * 0.02);
+            if (rel < 1) { env = env * rel; }
+            dst[j] = dst[j] + (float)(BkSfx.Osc(wave, ph) * env * amp);
+        }
+    }
+    static void Noise(float[] dst, double at, double dur, double amp, double decay, double hp) {
+        int off = (int)(at * Rate);
+        int n = (int)(dur * Rate);
+        double lp = 0;
+        for (int i = 0; i < n; i = i + 1) {
+            int j = off + i;
+            if (j >= dst.Length) { j = j - dst.Length; }
+            if (j < 0 || j >= dst.Length) { continue; }
+            double t = (double)i / Rate;
+            double x = BkSfx.rng.Unit() * 2 - 1;
+            lp = lp + (x - lp) * hp;
+            dst[j] = dst[j] + (float)((x - lp) * Math.Exp(-t * decay) * amp);
+        }
+    }
+    static void Kick(float[] dst, double at) {
+        int off = (int)(at * Rate);
+        int n = (int)(0.3 * Rate);
+        double ph = 0;
+        for (int i = 0; i < n; i = i + 1) {
+            int j = off + i;
+            if (j >= dst.Length) { j = j - dst.Length; }
+            double t = (double)i / Rate;
+            ph = ph + (45 + 110 * Math.Exp(-t * 30)) / Rate;
+            dst[j] = dst[j] + (float)(Math.Sin(2 * Math.PI * ph) * Math.Exp(-t * 11) * 0.55);
+        }
+    }
+
+    // 112 BPM 合成器循环：Am - F - C - G，低音八分音符 + 十六分琶音 + 鼓
+    static float[] Music() {
+        double bpm = 112;
+        double beat = 60.0 / bpm;
+        int bars = 8;
+        double sec = bars * 4 * beat;
+        float[] b = BkSfx.Buf(sec);
+        // 每小节和弦根音（A2 F2 C3 G2）与三和弦
+        double[] root = new double[] { 110.0, 87.31, 130.81, 98.0, 110.0, 87.31, 130.81, 98.0 };
+        double[] third = new double[] { 1.1892, 1.2599, 1.2599, 1.2599, 1.1892, 1.2599, 1.2599, 1.2599 };
+        int[] arpPat = new int[] { 0, 1, 2, 3, 2, 1, 0, 2 };
+        int[] lead = new int[] { 4, -1, 3, 4, 6, -1, 4, -1, 3, -1, 2, 3, 4, -1, -1, -1,
+                                 4, -1, 3, 4, 7, -1, 6, -1, 5, -1, 4, 3, 2, -1, -1, -1 };
+        double[] leadScale = new double[] { 440.0, 493.88, 523.25, 587.33, 659.25, 698.46, 783.99, 880.0 };
+        for (int bar = 0; bar < bars; bar = bar + 1) {
+            double t0 = bar * 4 * beat;
+            double r = root[bar];
+            for (int e = 0; e < 8; e = e + 1) {
+                double f = (e % 2 == 1) ? r * 2 : r;
+                BkSfx.Tone(b, t0 + e * beat / 2, f, beat / 2 * 0.9, 2, 0.16, 5);
+            }
+            double[] chord = new double[] { r * 2, r * 2 * third[bar], r * 3, r * 4 };
+            for (int s = 0; s < 16; s = s + 1) {
+                double f = chord[arpPat[s % 8]] * 2;
+                BkSfx.Tone(b, t0 + s * beat / 4, f, beat / 4 * 1.6, 3, 0.06, 12);
+            }
+            for (int k = 0; k < 4; k = k + 1) {
+                BkSfx.Kick(b, t0 + k * beat);
+                BkSfx.Noise(b, t0 + k * beat + beat / 2, 0.06, 0.09, 60, 0.6);
+                if (k % 2 == 1) { BkSfx.Noise(b, t0 + k * beat, 0.18, 0.12, 18, 0.25); }
+            }
+            if (bar >= 4) {
+                for (int s = 0; s < 8; s = s + 1) {
+                    int m = lead[(bar - 4) * 8 + s];
+                    if (m < 0) { continue; }
+                    BkSfx.Tone(b, t0 + s * beat / 2, leadScale[m], beat * 0.9, 1, 0.07, 3);
+                }
+            }
+        }
+        int fade = Rate / 30;
+        for (int i = 0; i < fade; i = i + 1) {
+            double g = (double)i / fade;
+            b[i] = (float)(b[i] * g);
+            b[b.Length - 1 - i] = (float)(b[b.Length - 1 - i] * g);
+        }
+        for (int i = 0; i < b.Length; i = i + 1) { b[i] = (float)BkSfx.Tanh(b[i] * 1.2); }
+        return b;
+    }
+
+    static double Tanh(double x) {
+        if (x > 9) { return 1; }
+        if (x < -9) { return -1; }
+        double e = Math.Exp(2 * x);
+        return (e - 1) / (e + 1);
+    }
+
+    static byte[] Wav(float[] pcm) {
+        int n = pcm.Length;
+        byte[] d = new byte[44 + n * 2];
+        BkSfx.Str(d, 0, "RIFF");
+        BkSfx.I32(d, 4, 36 + n * 2);
+        BkSfx.Str(d, 8, "WAVE");
+        BkSfx.Str(d, 12, "fmt ");
+        BkSfx.I32(d, 16, 16);
+        BkSfx.I16(d, 20, 1);
+        BkSfx.I16(d, 22, 1);
+        BkSfx.I32(d, 24, Rate);
+        BkSfx.I32(d, 28, Rate * 2);
+        BkSfx.I16(d, 32, 2);
+        BkSfx.I16(d, 34, 16);
+        BkSfx.Str(d, 36, "data");
+        BkSfx.I32(d, 40, n * 2);
+        for (int i = 0; i < n; i = i + 1) {
+            double v = pcm[i];
+            if (v > 1) { v = 1; }
+            if (v < -1) { v = -1; }
+            int s = (int)(v * 32000);
+            d[44 + i * 2] = (byte)(s & 255);
+            d[45 + i * 2] = (byte)((s >> 8) & 255);
+        }
+        return d;
+    }
+    static void Str(byte[] d, int at, string s) { for (int i = 0; i < 4; i = i + 1) { d[at + i] = (byte)s[i]; } }
+    static void I32(byte[] d, int at, int v) {
+        d[at] = (byte)(v & 255); d[at + 1] = (byte)((v >> 8) & 255);
+        d[at + 2] = (byte)((v >> 16) & 255); d[at + 3] = (byte)((v >> 24) & 255);
+    }
+    static void I16(byte[] d, int at, int v) { d[at] = (byte)(v & 255); d[at + 1] = (byte)((v >> 8) & 255); }
+}

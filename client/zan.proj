@@ -1,4 +1,4 @@
 name = breakout
-type = console
-entry = src/main.zan
+type = gui
+entry = src/BkApp.zan
 target = exe

@@ -1,0 +1,1080 @@
+using System;
+using System.Collections.Generic;
+using Gui;
+using Kit;
+
+public class Brick {
+    public double bx; public double y; public double w; public double h;
+    public int col; public int row;
+    public int type;      // 0 普通 1 钢 2 爆破 3 金 4 再生 5 隐形 6 钥匙 7 锁 8 相位
+    public int hp; public int maxHp;
+    public int hue;
+    public bool alive;
+    public double flash;
+    public double fuse = -1;
+    public double regenT = -1;   // 再生砖：碎后倒计时（-1 无）
+    public bool visible = true;  // 隐形砖
+    public bool escort;          // 首领护卫：跟随首领
+    public double ox; public double oy;
+}
+
+public class Ball {
+    public double x; public double y; public double vx; public double vy;
+    public double speed;
+    public bool stuck;
+    public double stuckOff;
+    public bool charged;
+    public bool alive = true;
+    public double portalCd;
+    public double[] tx = new double[10];
+    public double[] ty = new double[10];
+    public int tn;
+}
+
+public class Capsule { public double x; public double y; public int kind; public bool alive = true; }
+public class Bolt { public double x; public double y; public bool alive = true; }
+public class Shot { public double x; public double y; public double vx; public double vy; public bool alive = true; }
+public class Portal { public double x; public double y; public int partner; public double spin; }
+
+public class Boss {
+    public int tier;
+    public string name;
+    public int hp; public int maxHp;
+    public double x = 640; public double y = 150;
+    public double w = 172; public double h = 64;
+    public double t;
+    public double shotCd = 2.5;
+    public int phase = 1;
+    public double flash;
+    public bool alive = true;
+    public double deathT = -1;
+    public double phaseT = 9;
+}
+
+// 一局对局：关卡、球、挡板、道具、首领与绘制
+public class BkPlay {
+    public const double FX0 = 260;
+    public const double FX1 = 1020;
+    public const double FY0 = 44;
+    public const double BW = 56;
+    public const double BH = 26;
+    public const double GX0 = 276;
+    public const double GY0 = 96;
+    public const double PY = 652;
+    public const double PH = 16;
+    public const double R = 8;
+    public const double SPAN = 728;   // 13 * BW
+
+    public int levelIdx;              // 战役关卡序号（无尽模式为层数-1）
+    public string levelName;
+    public string levelTip;
+    public List<Brick> bricks;
+    public List<Ball> balls;
+    public List<Capsule> caps;
+    public List<Bolt> bolts;
+    public List<Shot> shots;
+    public List<Portal> portals;
+    public int[] rowMode;             // 0 静止 1 摆动 2 传送带
+    public double[] rowAmp;
+    public Boss boss;
+    public Kit.Fx fx;
+    public KRng rng;
+
+    // 难度
+    public int diff = 1;
+    public double speedMul = 1;
+    public double bossFire = 1;
+    public double scoreMul = 1;
+    // 模式：0 战役 1 无尽 2 每日
+    public int mode;
+    public int stage;                 // 无尽层数（从 1 开始）
+    // 强化等级
+    public int[] perk = new int[BkMeta.NPerks];
+
+    public double padX = 640;
+    public double padW = 120;
+    public int expand;
+    public double slowT; public double laserT; public double catchT; public double fireT; public double shrinkT;
+    public double stunT;
+    public double laserCd;
+    public double pulseT;
+    public double pulseCd;
+    public double aimT;
+    public double time;
+    public double introT;
+    public int shieldCharges;
+    public int keysAlive;
+
+    public int score;
+    public int levelScore;
+    public int lives = 3;
+    public int livesLostLevel;
+    public int livesLostRun;
+    public int combo;
+    public int bestCombo;
+    public int mult = 1;
+    public double multPop;
+    public double levelTime;
+    public double lastHitT;
+    public int assists;
+
+    public int phase;          // 0 进行 1 过关 2 失败
+    public double phaseT;
+    public int stars;
+    public bool lastLevel;
+
+    // 失败原因
+    public bool lostWhileStunned;
+    public double lastLossX;
+    public double lastStunAt = -99;
+    // 教学用计数
+    public int launches; public int paddleHits; public int pulses; public int capsCaught;
+
+    public BkPlay(Kit.Fx fx) {
+        this.fx = fx;
+        this.rng = new KRng((int)(DateTime.GetCurrentUnixMilliseconds() % 100000) + 17);
+    }
+
+    public void SetDiff(int d) {
+        this.diff = d;
+        double[] sm = new double[] { 0.85, 1.0, 1.12 };
+        double[] bf = new double[] { 0.7, 1.0, 1.3 };
+        double[] sc = new double[] { 0.8, 1.0, 1.5 };
+        this.speedMul = sm[d]; this.bossFire = bf[d]; this.scoreMul = sc[d];
+    }
+    public int StartLives() { int[] l = new int[] { 5, 3, 2 }; return l[this.diff]; }
+
+    public void NewRun(int mode) {
+        this.mode = mode;
+        this.score = 0;
+        this.lives = this.StartLives();
+        this.bestCombo = 0;
+        this.livesLostRun = 0;
+        for (int i = 0; i < BkMeta.NPerks; i = i + 1) { this.perk[i] = 0; }
+    }
+
+    public void LoadLevel(BkLevel L, int idx) {
+        this.levelIdx = idx;
+        this.lastLevel = this.mode == 0 && idx == BkLevels.All().Count - 1;
+        this.levelName = L.name;
+        this.levelTip = L.tip;
+        this.bricks = new List<Brick>();
+        this.portals = new List<Portal>();
+        this.rowAmp = new double[L.rows.Length];
+        this.rowMode = new int[L.rows.Length];
+        for (int r = 0; r < L.rows.Length; r = r + 1) {
+            string s = L.rows[r];
+            int start = 0;
+            if (s[0] == '>') { start = 1; this.rowMode[r] = 1; }
+            if (s[0] == '<') { start = 1; this.rowMode[r] = 2; }
+            int left = 0; int right = 0;
+            bool seen = false;
+            for (int c = 0; c < BkLevels.Cols; c = c + 1) {
+                char ch = s[start + c];
+                if (ch == '.') { if (!seen) { left = left + 1; } continue; }
+                if (ch == 'O') {
+                    Portal p = new Portal();
+                    p.x = GX0 + c * BW + BW / 2; p.y = GY0 + r * BH + BH / 2; p.partner = -1;
+                    this.portals.Add(p);
+                    continue;
+                }
+                seen = true;
+                Brick b = this.NewBrick(ch, idx + r);
+                b.col = c; b.row = r;
+                b.bx = GX0 + c * BW; b.y = GY0 + r * BH;
+                this.bricks.Add(b);
+            }
+            for (int c = BkLevels.Cols - 1; c >= 0; c = c - 1) { if (s[start + c] == '.') { right = right + 1; } else { break; } }
+            if (this.rowMode[r] == 1) { this.rowAmp[r] = Math.Min(left, right) * BW; }
+        }
+        for (int i = 0; i + 1 < this.portals.Count; i = i + 2) { this.portals[i].partner = i + 1; this.portals[i + 1].partner = i; }
+        this.boss = null;
+        if (L.boss > 0) { this.SpawnBoss(L.boss); }
+        if (this.boss == null && this.Remaining() == 0) {
+            for (int c = 0; c < 13; c = c + 1) { Brick b = this.NewBrick('1', idx); b.col = c; b.row = 0; b.bx = GX0 + c * BW; b.y = GY0; this.bricks.Add(b); }
+        }
+        this.keysAlive = 0;
+        for (int i = 0; i < this.bricks.Count; i = i + 1) { if (this.bricks[i].type == 6) { this.keysAlive = this.keysAlive + 1; } }
+        this.caps = new List<Capsule>();
+        this.bolts = new List<Bolt>();
+        this.shots = new List<Shot>();
+        this.expand = 0;
+        this.slowT = 0; this.laserT = 0; this.catchT = 0; this.fireT = 0; this.shrinkT = 0; this.stunT = 0;
+        if (this.perk[5] > 0) { this.laserT = 6; }
+        if (this.perk[9] > 0) { this.fireT = 5; }
+        this.shieldCharges = this.perk[8];
+        this.levelScore = 0;
+        this.livesLostLevel = 0;
+        this.levelTime = 0;
+        this.lastHitT = 0;
+        this.phase = 0; this.phaseT = 0;
+        this.introT = 0;
+        this.padW = this.TargetPadW();
+        this.lostWhileStunned = false;
+        this.ResetBall();
+    }
+
+    Brick NewBrick(char ch, int hue) {
+        Brick b = new Brick();
+        b.w = BW; b.h = BH; b.alive = true; b.hue = hue;
+        if (ch == '#') { b.type = 1; b.hp = 1; }
+        else if (ch == 'X') { b.type = 2; b.hp = 1; }
+        else if (ch == '$') { b.type = 3; b.hp = 2; }
+        else if (ch == 'R') { b.type = 4; b.hp = 1; }
+        else if (ch == '?') { b.type = 5; b.hp = 1; b.visible = false; }
+        else if (ch == 'K') { b.type = 6; b.hp = 1; }
+        else if (ch == 'L') { b.type = 7; b.hp = 1; }
+        else if (ch == 'S') { b.type = 8; b.hp = 2; }
+        else { b.type = 0; b.hp = (int)ch - 48; if (b.hp < 1 || b.hp > 3) { b.hp = 1; } }
+        b.maxHp = b.hp;
+        return b;
+    }
+
+    // ---------------- 首领 ----------------
+    public static string BossName(int tier) {
+        string[] n = new string[] { "", "守门棱镜", "镜像蜂后", "熔核巨像", "终焉棱心" };
+        return n[Math.Max(1, Math.Min(4, tier))];
+    }
+    void SpawnBoss(int tier) {
+        Boss b = new Boss();
+        b.tier = tier;
+        b.name = BkPlay.BossName(tier);
+        double[] hm = new double[] { 0.75, 1.0, 1.15 };
+        int extra = this.mode == 0 ? 0 : this.stage / 5 * 4;
+        b.maxHp = (int)((18 + tier * 10 + extra) * hm[this.diff]);
+        b.hp = b.maxHp;
+        b.shotCd = 3.0;
+        this.boss = b;
+        // 初始护卫
+        if (tier == 1) { this.EscortRow(5, 52, '1'); }
+        else if (tier == 2) { this.EscortRow(5, 52, '2'); this.EscortRow(7, 78, 'R'); }
+        else if (tier == 3) { this.EscortRow(7, 52, 'S'); this.EscortSide('#'); }
+        else { this.EscortRow(7, 52, 'S'); this.EscortRow(9, 78, '3'); this.EscortSide('#'); }
+    }
+    void EscortRow(int n, double oy, char ch) {
+        for (int i = 0; i < n; i = i + 1) {
+            Brick k = this.NewBrick(ch, i + 3);
+            k.escort = true; k.ox = (i - (n - 1) / 2.0) * BW; k.oy = oy;
+            k.col = 100 + i; k.row = 100 + (int)oy;
+            this.bricks.Add(k);
+        }
+    }
+    void EscortSide(char ch) {
+        for (int s = -1; s <= 1; s = s + 2) {
+            Brick k = this.NewBrick(ch, 0);
+            k.escort = true; k.ox = s * (this.boss.w / 2 + BW / 2 + 2); k.oy = 0;
+            k.col = 200 + s; k.row = 200;
+            this.bricks.Add(k);
+        }
+    }
+
+    void StepBoss(double dt) {
+        Boss b = this.boss;
+        if (b == null) { return; }
+        b.flash = Math.Max(0, b.flash - dt * 4);
+        b.phaseT = b.phaseT + dt;
+        if (!b.alive) {
+            b.deathT = b.deathT + dt;
+            if (b.deathT > 0 && b.deathT < 1.0 && this.rng.Range(100) < 40) {
+                this.fx.Burst(b.x + (this.rng.Unit() - 0.5) * b.w, b.y + (this.rng.Unit() - 0.5) * b.h, 12, BkArt.Hue(this.rng.Range(7)), 300, 4);
+            }
+            if (b.deathT > 1.3 && this.phase == 0) { this.Clear(); }
+            return;
+        }
+        b.t = b.t + dt;
+        double sp = 0.45 + 0.1 * b.tier + (b.phase == 3 ? 0.25 : 0);
+        double half = b.w / 2;
+        for (int i = 0; i < this.bricks.Count; i = i + 1) {
+            Brick k = this.bricks[i];
+            if (k.alive && k.escort) { half = Math.Max(half, Math.Abs(k.ox) + k.w / 2); }
+        }
+        double amp = Math.Max(0, Math.Min(210 - b.tier * 6, SPAN / 2 - half - 4));
+        b.x = 640 + Math.Sin(b.t * sp) * amp;
+        b.y = 150 + Math.Sin(b.t * 1.3) * 8;
+        b.shotCd = b.shotCd - dt * this.bossFire;
+        if (b.shotCd <= 0 && this.introT > 2) {
+            int n = b.phase + (b.tier >= 3 ? 1 : 0) - 1;
+            double aim0 = Math.Atan2(this.padX - b.x, PY - b.y);
+            double spd = (150 + b.tier * 16 + b.phase * 12) * (this.diff == 0 ? 0.8 : 1.0);
+            for (int i = 0; i <= n; i = i + 1) {
+                double a = aim0 + (i - n / 2.0) * 0.28;
+                Shot s = new Shot();
+                s.x = b.x; s.y = b.y + b.h / 2;
+                s.vx = Math.Sin(a) * spd; s.vy = Math.Cos(a) * spd;
+                this.shots.Add(s);
+            }
+            b.shotCd = Math.Max(1.3, 3.2 - 0.2 * b.tier - 0.4 * (b.phase - 1));
+            BkSfx.Shot();
+        }
+    }
+
+    void DamageBoss(int dmg, double hx, double hy) {
+        Boss b = this.boss;
+        if (b == null || !b.alive) { return; }
+        b.hp = b.hp - dmg;
+        b.flash = 1;
+        this.AddScore(15 * dmg * this.mult);
+        this.fx.Burst(hx, hy, 10, 0xFFFFFFFF, 240, 3);
+        this.fx.Shake(3);
+        BkSfx.BossHit();
+        double f = (double)b.hp / b.maxHp;
+        if (b.phase == 1 && f <= 0.66) { this.NextBossPhase(2); }
+        else if (b.phase == 2 && f <= 0.33) { this.NextBossPhase(3); }
+        if (b.hp <= 0) {
+            b.hp = 0; b.alive = false; b.deathT = 0;
+            this.fx.Shake(16); this.fx.Flash(0xFFFFFFFF, 1.0);
+            this.fx.Text(640, 300, b.name + " 击破！", 0xFFFFE27A, 40);
+            BkSfx.Boom();
+            for (int i = 0; i < this.bricks.Count; i = i + 1) {
+                Brick k = this.bricks[i];
+                if (k.alive && k.escort) { k.alive = false; this.fx.Burst(this.BX(k) + k.w / 2, this.BY(k) + k.h / 2, 10, 0xFFFF8A3A, 260, 4); }
+            }
+            this.shots.Clear();
+            this.AddScore(1000 * b.tier);
+            BkMeta.Add(BkMeta.SBoss, 1);
+            if (this.livesLostLevel == 0) { BkMeta.Add(BkMeta.SBossClean, 1); }
+        }
+    }
+    void NextBossPhase(int ph) {
+        Boss b = this.boss;
+        b.phase = ph; b.phaseT = 0;
+        this.fx.Flash(0xFFFF4F7A, 0.8);
+        this.fx.Shake(10);
+        BkSfx.Bad();
+        if (ph == 2) { this.EscortRow(7, 80, b.tier >= 2 ? 'R' : '1'); }
+        else { this.EscortRow(9, 106, b.tier >= 3 ? 'X' : '2'); }
+    }
+
+    // ---------------- 基础 ----------------
+    public void ResetBall() {
+        this.balls = new List<Ball>();
+        Ball b = new Ball();
+        b.stuck = true; b.stuckOff = 0;
+        b.speed = this.BaseSpeed();
+        b.x = this.padX; b.y = PY - R - 1;
+        this.balls.Add(b);
+        this.aimT = 0;
+        this.combo = 0; this.mult = 1;
+        this.pulseT = 0; this.pulseCd = 0;
+    }
+
+    public double BaseSpeed() {
+        double s = Math.Min(600, 420 + Math.Min(39, this.levelIdx) * 6);
+        return s * this.speedMul * (1 - 0.08 * this.perk[10]);
+    }
+
+    public double RowOff(int r) {
+        if (r < 0 || r >= this.rowAmp.Length || this.rowAmp[r] <= 0) { return 0; }
+        return Math.Sin(this.time * (0.9 + r * 0.13) + r) * this.rowAmp[r];
+    }
+    public double BX(Brick b) {
+        if (b.escort) { return (this.boss != null ? this.boss.x : 640) + b.ox - b.w / 2; }
+        if (b.row < this.rowMode.Length && this.rowMode[b.row] == 2) {
+            double dir = b.row % 2 == 0 ? 1 : -1;
+            return GX0 + BkArt.Mod(b.bx - GX0 + this.time * 55 * dir, SPAN);
+        }
+        return b.bx + this.RowOff(b.row);
+    }
+    public double BY(Brick b) {
+        if (b.escort) { return (this.boss != null ? this.boss.y : 150) + b.oy - b.h / 2; }
+        return b.y;
+    }
+
+    public double TargetPadW() {
+        double w = 120 + this.expand * 30 + this.perk[0] * 18;
+        if (this.shrinkT > 0) { w = w * 0.6; }
+        return w;
+    }
+
+    public int Remaining() {
+        int n = 0;
+        for (int i = 0; i < this.bricks.Count; i = i + 1) { Brick b = this.bricks[i]; if (b.alive && b.type != 1 && !b.escort) { n = n + 1; } }
+        return n;
+    }
+    // 是否还剩非再生砖（全清后再生砖不再复原）
+    bool OthersLeft() {
+        for (int i = 0; i < this.bricks.Count; i = i + 1) { Brick b = this.bricks[i]; if (b.alive && b.type != 1 && b.type != 4 && !b.escort) { return true; } }
+        return false;
+    }
+    public bool ShieldOn(Brick b) { return b.type == 8 && Math.Sin(this.time * 1.6 + b.col * 0.8) > 0.2; }
+    bool Solid(Brick b) { return b.type == 1 || (b.type == 7 && this.keysAlive > 0) || this.ShieldOn(b); }
+
+    public double AimAngle() { return Math.Sin(this.aimT * 1.9) * 55 * Math.PI / 180; }
+
+    // ---------------- 输入 ----------------
+    public void Action() {
+        if (this.phase != 0) { return; }
+        bool launched = false;
+        int n = this.balls.Count;
+        for (int i = 0; i < n; i = i + 1) {
+            Ball b = this.balls[i];
+            if (!b.stuck) { continue; }
+            double a = b.stuckOff != 0 ? (b.stuckOff / (this.padW / 2)) * 60 * Math.PI / 180 : this.AimAngle();
+            b.stuck = false;
+            b.vx = Math.Sin(a) * b.speed;
+            b.vy = -Math.Cos(a) * b.speed;
+            launched = true;
+            if (b.stuckOff == 0) {
+                for (int k = 1; k <= this.perk[1]; k = k + 1) {
+                    Ball nb = new Ball();
+                    double a2 = a + (k % 2 == 1 ? 1 : -1) * 0.3 * ((k + 1) / 2);
+                    nb.x = b.x; nb.y = b.y; nb.speed = b.speed;
+                    nb.vx = Math.Sin(a2) * nb.speed; nb.vy = -Math.Cos(a2) * nb.speed;
+                    this.balls.Add(nb);
+                }
+            }
+        }
+        if (launched) { this.launches = this.launches + 1; BkSfx.Launch(); return; }
+        if (this.laserT > 0 && this.laserCd <= 0) {
+            this.laserCd = 0.2;
+            Bolt l = new Bolt(); l.x = this.padX - this.padW / 2 + 6; l.y = PY - 8; this.bolts.Add(l);
+            Bolt r = new Bolt(); r.x = this.padX + this.padW / 2 - 6; r.y = PY - 8; this.bolts.Add(r);
+            BkMeta.Add(BkMeta.SLaser, 2);
+            BkSfx.Laser();
+        }
+        if (this.pulseCd <= 0) {
+            this.pulseT = 0.24;
+            this.pulseCd = 0.9;
+        }
+    }
+
+    public void MovePaddleTo(double x) {
+        if (this.stunT > 0) { return; }
+        double half = this.padW / 2;
+        if (x < FX0 + half) { x = FX0 + half; }
+        if (x > FX1 - half) { x = FX1 - half; }
+        this.padX = x;
+    }
+
+    // ---------------- 模拟 ----------------
+    public void Update(double dt) {
+        this.time = this.time + dt;
+        this.introT = this.introT + dt;
+        this.phaseT = this.phaseT + dt;
+        this.multPop = Math.Max(0, this.multPop - dt * 3);
+        if (this.phase != 0) { return; }
+        this.levelTime = this.levelTime + dt;
+        this.aimT = this.aimT + dt;
+        this.slowT = Math.Max(0, this.slowT - dt);
+        this.laserT = Math.Max(0, this.laserT - dt);
+        this.catchT = Math.Max(0, this.catchT - dt);
+        this.fireT = Math.Max(0, this.fireT - dt);
+        this.shrinkT = Math.Max(0, this.shrinkT - dt);
+        this.stunT = Math.Max(0, this.stunT - dt);
+        this.laserCd = this.laserCd - dt;
+        this.pulseT = Math.Max(0, this.pulseT - dt);
+        this.pulseCd = this.pulseCd - dt;
+        this.padW = Ease.Approach(this.padW, this.TargetPadW(), 12, dt);
+        double keep = this.stunT; this.stunT = 0; this.MovePaddleTo(this.padX); this.stunT = keep;
+        for (int i = 0; i < this.portals.Count; i = i + 1) { this.portals[i].spin = this.portals[i].spin + dt * 3; }
+
+        for (int i = 0; i < this.bricks.Count; i = i + 1) {
+            Brick b = this.bricks[i];
+            if (b.flash > 0) { b.flash = b.flash - dt * 5; }
+            if (b.alive && b.fuse >= 0) {
+                b.fuse = b.fuse - dt;
+                if (b.fuse < 0) { this.Explode(b); }
+            }
+            if (!b.alive && b.regenT >= 0) {
+                b.regenT = b.regenT - dt;
+                if (!this.OthersLeft()) { b.regenT = -1; continue; }
+                if (b.regenT < 0) { b.regenT = -1; b.alive = true; b.hp = b.maxHp; b.flash = 1; this.fx.Burst(this.BX(b) + b.w / 2, b.y + b.h / 2, 8, 0xFF4FF09A, 120, 2.5); }
+            }
+        }
+        this.StepBoss(dt);
+
+        double bdt = this.slowT > 0 ? dt * 0.6 : dt;
+        for (int i = 0; i < this.balls.Count; i = i + 1) {
+            Ball b = this.balls[i];
+            b.portalCd = b.portalCd - dt;
+            if (b.stuck) { b.x = this.padX + b.stuckOff; b.y = PY - R - 1; continue; }
+            this.StepBall(b, bdt);
+            b.tx[b.tn % 10] = b.x; b.ty[b.tn % 10] = b.y; b.tn = b.tn + 1;
+        }
+        int k = 0;
+        while (k < this.balls.Count) {
+            if (!this.balls[k].alive) { this.lastLossX = this.balls[k].x; this.balls.RemoveAt(k); } else { k = k + 1; }
+        }
+        if (this.balls.Count == 0) { this.LoseLife(); return; }
+
+        // 激光
+        k = 0;
+        while (k < this.bolts.Count) {
+            Bolt l = this.bolts[k];
+            l.y = l.y - 900 * dt;
+            Brick hit = null;
+            for (int i = 0; i < this.bricks.Count; i = i + 1) {
+                Brick b = this.bricks[i];
+                if (!b.alive) { continue; }
+                double x0 = this.BX(b); double y0 = this.BY(b);
+                if (l.x >= x0 && l.x <= x0 + b.w && l.y <= y0 + b.h && l.y >= y0 - 14) { hit = b; break; }
+            }
+            if (hit != null) {
+                if (this.Solid(hit)) { hit.flash = 0.6; BkSfx.Steel(); }
+                else if (hit.type == 5 && !hit.visible) { this.Reveal(hit); }
+                else { this.Damage(hit, 1, false); }
+                this.fx.Burst(l.x, this.BY(hit) + hit.h, 5, 0xFFFF6A8A, 160, 3);
+                l.alive = false;
+            } else if (this.boss != null && this.boss.alive && Math.Abs(l.x - this.boss.x) < this.boss.w / 2 && Math.Abs(l.y - this.boss.y) < this.boss.h / 2) {
+                this.DamageBoss(1, l.x, l.y);
+                l.alive = false;
+            }
+            if (l.y < FY0 || !l.alive) { this.bolts.RemoveAt(k); } else { k = k + 1; }
+        }
+
+        // 首领弹幕
+        k = 0;
+        while (k < this.shots.Count) {
+            Shot s = this.shots[k];
+            s.x = s.x + s.vx * dt; s.y = s.y + s.vy * dt;
+            if (s.x < FX0 + 6 || s.x > FX1 - 6) { s.vx = -s.vx; }
+            if (s.y + 7 >= PY && s.y - 7 <= PY + PH && Math.Abs(s.x - this.padX) <= this.padW / 2 + 6) {
+                s.alive = false;
+                this.stunT = 0.8;
+                this.lastStunAt = this.time;
+                this.fx.Burst(s.x, PY, 22, 0xFFFF3A5A, 300, 3.5);
+                this.fx.Text(this.padX, PY - 40, "挡板瘫痪!", 0xFFFF7A8A, 22);
+                this.fx.Shake(6);
+                BkSfx.Bad();
+            }
+            if (s.y > 740 || !s.alive) { this.shots.RemoveAt(k); } else { k = k + 1; }
+        }
+
+        // 胶囊
+        k = 0;
+        while (k < this.caps.Count) {
+            Capsule c = this.caps[k];
+            c.y = c.y + 170 * dt;
+            if (this.perk[3] > 0 && c.y > 300) { c.x = c.x + (this.padX - c.x) * Math.Min(1, dt * 1.6 * this.perk[3]); }
+            if (c.y + 10 >= PY && c.y - 10 <= PY + PH && c.x > this.padX - this.padW / 2 - 20 && c.x < this.padX + this.padW / 2 + 20) {
+                this.Apply(c.kind, c.x);
+                this.capsCaught = this.capsCaught + 1;
+                BkMeta.Add(BkMeta.SCaps, 1);
+                c.alive = false;
+            }
+            if (c.y > 740 || !c.alive) { this.caps.RemoveAt(k); } else { k = k + 1; }
+        }
+
+        if (this.boss == null && this.Remaining() == 0) { this.Clear(); }
+    }
+
+    void StepBall(Ball b, double dt) {
+        double dist = b.speed * dt;
+        int n = (int)Math.Ceiling(dist / 3.0);
+        if (n < 1) { n = 1; }
+        double sdt = dt / n;
+        for (int s = 0; s < n && b.alive; s = s + 1) {
+            double py0 = b.y;
+            b.x = b.x + b.vx * sdt;
+            b.y = b.y + b.vy * sdt;
+            if (b.x < FX0 + R) { b.x = FX0 + R; if (b.vx < 0) { b.vx = -b.vx; this.Wall(b); } }
+            if (b.x > FX1 - R) { b.x = FX1 - R; if (b.vx > 0) { b.vx = -b.vx; this.Wall(b); } }
+            if (b.y < FY0 + R) { b.y = FY0 + R; if (b.vy < 0) { b.vy = -b.vy; this.Wall(b); } }
+            if (b.vy > 0 && b.y + R >= PY && py0 + R <= PY + 6) {
+                double half = this.padW / 2;
+                if (b.x >= this.padX - half - R && b.x <= this.padX + half + R) {
+                    this.HitPaddle(b);
+                    continue;
+                }
+            }
+            if (b.vy > 0 && b.y > PY + 34 && this.shieldCharges > 0) {
+                this.shieldCharges = this.shieldCharges - 1;
+                b.vy = -Math.Abs(b.vy); b.y = PY + 34;
+                this.fx.Burst(b.x, PY + 40, 20, 0xFF5AD0FF, 280, 3);
+                this.fx.Text(b.x, PY - 20, "护盾!", 0xFF9AE8FF, 20);
+                BkSfx.Steel();
+            }
+            if (b.y > 740) { b.alive = false; break; }
+            this.CollideBricks(b);
+            this.CollideBoss(b);
+            this.CheckPortal(b);
+        }
+    }
+
+    void CheckPortal(Ball b) {
+        if (b.portalCd > 0) { return; }
+        for (int i = 0; i < this.portals.Count; i = i + 1) {
+            Portal p = this.portals[i];
+            if (p.partner < 0) { continue; }
+            double dx = b.x - p.x; double dy = b.y - p.y;
+            if (dx * dx + dy * dy > 24 * 24) { continue; }
+            Portal q = this.portals[p.partner];
+            double sp = Math.Sqrt(b.vx * b.vx + b.vy * b.vy);
+            b.x = q.x + b.vx / sp * 22; b.y = q.y + b.vy / sp * 22;
+            b.portalCd = 0.4;
+            this.fx.Burst(p.x, p.y, 10, 0xFFB46BFF, 200, 3);
+            this.fx.Burst(q.x, q.y, 10, 0xFF3FE0FF, 200, 3);
+            BkMeta.Add(BkMeta.SPortal, 1);
+            BkSfx.Portal();
+            return;
+        }
+    }
+
+    void Wall(Ball b) {
+        this.fx.Burst(b.x, b.y, 3, 0xFF9FE8FF, 90, 2);
+        this.EnsureSteep(b);
+    }
+
+    void EnsureSteep(Ball b) {
+        double sp = Math.Sqrt(b.vx * b.vx + b.vy * b.vy);
+        if (sp < 1) { return; }
+        double minVy = b.speed * 0.28;
+        if (b.vy > -minVy && b.vy < minVy) {
+            double sgn = b.vy < 0 ? -1 : 1;
+            if (b.vy == 0) { sgn = -1; }
+            b.vy = sgn * minVy;
+            double sgx = b.vx < 0 ? -1 : 1;
+            b.vx = sgx * Math.Sqrt(Math.Max(0, b.speed * b.speed - minVy * minVy));
+        } else {
+            b.vx = b.vx / sp * b.speed; b.vy = b.vy / sp * b.speed;
+        }
+    }
+
+    void HitPaddle(Ball b) {
+        double t = (b.x - this.padX) / (this.padW / 2);
+        if (t < -1) { t = -1; }
+        if (t > 1) { t = 1; }
+        double a = t * 62 * Math.PI / 180;
+        b.speed = Math.Min(this.BaseSpeed() + 200, b.speed + 5);
+        b.vx = Math.Sin(a) * b.speed;
+        b.vy = -Math.Cos(a) * b.speed;
+        b.y = PY - R;
+        this.paddleHits = this.paddleHits + 1;
+        if (this.pulseT > 0) {
+            this.pulseT = 0;
+            b.charged = true;
+            this.pulses = this.pulses + 1;
+            BkMeta.Add(BkMeta.SPulse, 1);
+            this.fx.Burst(b.x, PY, 16, 0xFFFFFFFF, 260, 3);
+            this.fx.Text(b.x, PY - 36, "精准回击", 0xFFBFFBFF, 20);
+            BkSfx.Pulse();
+        } else {
+            int lv = this.perk[6];
+            if (lv == 0) { this.combo = 0; }
+            else if (lv == 1) { this.combo = this.combo / 2; }
+            else if (lv == 2) { this.combo = this.combo * 3 / 4; }
+            this.mult = Math.Min(5, 1 + this.combo / 5);
+        }
+        if (this.catchT > 0) { b.stuck = true; b.stuckOff = b.x - this.padX; }
+        // 防卡关：久未碎砖且所剩无几时，自动瞄准一块残砖（或传送门）
+        if (this.boss == null && this.levelTime - this.lastHitT > 15 && this.Remaining() <= 6) {
+            List<double> tx = new List<double>(); List<double> ty = new List<double>();
+            for (int i = 0; i < this.bricks.Count; i = i + 1) {
+                Brick k = this.bricks[i];
+                if (k.alive && k.type != 1 && !k.escort) { tx.Add(this.BX(k) + k.w / 2); ty.Add(this.BY(k) + k.h / 2); }
+            }
+            for (int i = 0; i < this.portals.Count; i = i + 1) { tx.Add(this.portals[i].x); ty.Add(this.portals[i].y); }
+            this.assists = this.assists + 1;
+            if (tx.Count > 0 && this.assists % 2 == 1) {
+                int start = this.rng.Range(tx.Count);
+                for (int q = 0; q < tx.Count; q = q + 1) {
+                    int j = (start + q) % tx.Count;
+                    double ax = tx[j] - b.x; double ay = ty[j] - b.y;
+                    if (ay > -40 || !this.ClearLine(b.x, b.y, tx[j], ty[j])) { continue; }
+                    double al = Math.Sqrt(ax * ax + ay * ay);
+                    b.vx = ax / al * b.speed; b.vy = ay / al * b.speed;
+                    this.fx.Text(b.x, PY - 60, "辅助瞄准", 0xFF9AE8FF, 16);
+                    break;
+                }
+            }
+        }
+        this.fx.Burst(b.x, PY, 5, BkArt.Cyan, 140, 2.5);
+        BkSfx.Paddle();
+    }
+
+    // 线段是否不穿过任何实心砖（终点所在砖除外）
+    bool ClearLine(double x0, double y0, double x1, double y1) {
+        double dx = x1 - x0; double dy = y1 - y0;
+        double l = Math.Sqrt(dx * dx + dy * dy);
+        int n = (int)(l / 8);
+        for (int i = 1; i < n - 2; i = i + 1) {
+            double px = x0 + dx * i / n; double py = y0 + dy * i / n;
+            for (int k = 0; k < this.bricks.Count; k = k + 1) {
+                Brick o = this.bricks[k];
+                if (!o.alive) { continue; }
+                double bx = this.BX(o); double by = this.BY(o);
+                if (px > bx - R && px < bx + o.w + R && py > by - R && py < by + o.h + R) {
+                    if (Math.Abs(bx + o.w / 2 - x1) < 2 && Math.Abs(by + o.h / 2 - y1) < 2) { continue; }
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    void Bounce(Ball b, double nx, double ny) {
+        double dx = b.x - nx; double dy = b.y - ny;
+        double adx = dx < 0 ? -dx : dx;
+        double ady = dy < 0 ? -dy : dy;
+        if (dx == 0 && dy == 0) { b.vy = -b.vy; }
+        else if (adx > ady) {
+            if ((dx > 0 && b.vx < 0) || (dx < 0 && b.vx > 0)) { b.vx = -b.vx; }
+            b.x = nx + (dx > 0 ? R : -R);
+        } else {
+            if ((dy > 0 && b.vy < 0) || (dy < 0 && b.vy > 0)) { b.vy = -b.vy; }
+            b.y = ny + (dy > 0 ? R : -R);
+        }
+        this.EnsureSteep(b);
+    }
+
+    void CollideBoss(Ball b) {
+        Boss k = this.boss;
+        if (k == null || !k.alive) { return; }
+        double x0 = k.x - k.w / 2; double y0 = k.y - k.h / 2;
+        double nx = Math.Max(x0, Math.Min(b.x, x0 + k.w));
+        double ny = Math.Max(y0, Math.Min(b.y, y0 + k.h));
+        double dx = b.x - nx; double dy = b.y - ny;
+        if (dx * dx + dy * dy > R * R) { return; }
+        this.Bounce(b, nx, ny);
+        int dmg = 1 + this.perk[2];
+        if (b.charged) { dmg = dmg + 3; b.charged = false; }
+        if (this.fireT > 0) { dmg = dmg + 1; }
+        this.combo = this.combo + 1;
+        this.DamageBoss(dmg, nx, ny);
+    }
+
+    void CollideBricks(Ball b) {
+        for (int i = 0; i < this.bricks.Count; i = i + 1) {
+            Brick k = this.bricks[i];
+            if (!k.alive) { continue; }
+            double x0 = this.BX(k); double y0 = this.BY(k);
+            double nx = Math.Max(x0, Math.Min(b.x, x0 + k.w));
+            double ny = Math.Max(y0, Math.Min(b.y, y0 + k.h));
+            double dx = b.x - nx; double dy = b.y - ny;
+            if (dx * dx + dy * dy > R * R) { continue; }
+            bool solid = this.Solid(k);
+            bool hidden = k.type == 5 && !k.visible;
+            bool pierce = this.fireT > 0 && !solid && !hidden;
+            if (!pierce) { this.Bounce(b, nx, ny); }
+            if (solid) {
+                k.flash = 0.7;
+                BkSfx.Steel();
+                this.fx.Burst(b.x, b.y, 4, k.type == 8 ? 0xFF7AD8FF : 0xFFD8E0F0, 120, 2);
+            } else if (hidden) {
+                this.Reveal(k);
+            } else {
+                bool kill = b.charged || pierce;
+                if (b.charged) { b.charged = false; }
+                this.Damage(k, kill ? 99 : 1 + this.perk[2], true);
+            }
+            if (!pierce) { return; }
+        }
+    }
+
+    void Reveal(Brick k) {
+        k.visible = true; k.flash = 1;
+        this.AddScore(5);
+        this.fx.Burst(this.BX(k) + k.w / 2, this.BY(k) + k.h / 2, 8, 0xFFE0E8FF, 160, 2.5);
+        BkMeta.Add(BkMeta.SReveal, 1);
+        BkSfx.Note(3);
+    }
+
+    public void Damage(Brick k, int dmg, bool byBall) {
+        if (!k.alive || this.Solid(k)) { return; }
+        k.hp = k.hp - dmg;
+        k.flash = 1;
+        this.lastHitT = this.levelTime;
+        this.combo = this.combo + 1;
+        if (this.combo > this.bestCombo) { this.bestCombo = this.combo; }
+        BkMeta.Max(BkMeta.SCombo, this.combo);
+        int nm = Math.Min(5, 1 + this.combo / 5);
+        if (nm > this.mult) { this.multPop = 1; }
+        this.mult = nm;
+        double cx = this.BX(k) + k.w / 2; double cy = this.BY(k) + k.h / 2;
+        int col = BkArt.BrickColor(k.type, k.hue);
+        if (k.hp <= 0) {
+            k.alive = false;
+            BkMeta.Add(BkMeta.SBricks, 1);
+            int gain = (k.type == 3 ? 60 : (k.type == 6 ? 80 : 10 * k.maxHp)) * this.mult;
+            this.AddScore(gain);
+            this.fx.Burst(cx, cy, 14, col, 260, 4);
+            this.fx.Text(cx, cy - 6, "+" + Convert.ToString(gain), G.Lerp(col, 0xFFFFFFFF, 0.4), 18);
+            BkSfx.Note(Math.Min(11, this.combo / 2));
+            BkSfx.Break();
+            if (k.type == 4 && !k.escort) { k.regenT = 10; BkMeta.Add(BkMeta.SRegen, 1); }
+            if (k.type == 2) { k.fuse = -1; this.Explode(k); }
+            if (k.type == 6) {
+                BkMeta.Add(BkMeta.SKeys, 1);
+                this.keysAlive = this.keysAlive - 1;
+                if (this.keysAlive <= 0) { this.Unlock(); }
+            }
+            double chance = (k.type == 3 ? 100 : 12) * (1 + 0.5 * this.perk[7]);
+            if (this.rng.Range(100) < chance) { this.Drop(cx, cy); }
+            if (this.combo == 10 || this.combo == 20 || this.combo == 35 || this.combo == 60) {
+                this.fx.Text(640, 380, "连击 ×" + Convert.ToString(this.combo), 0xFFFFE27A, 34);
+            }
+        } else {
+            this.AddScore(2 * this.mult);
+            this.fx.Burst(cx, cy, 5, 0xFFFFFFFF, 140, 2.5);
+            BkSfx.Note(Math.Min(11, this.combo / 2));
+        }
+    }
+
+    void Unlock() {
+        for (int i = 0; i < this.bricks.Count; i = i + 1) {
+            Brick b = this.bricks[i];
+            if (b.alive && b.type == 7) {
+                b.type = 0; b.hp = 1; b.maxHp = 1; b.flash = 1;
+                this.fx.Burst(this.BX(b) + b.w / 2, b.y + b.h / 2, 8, BkArt.Gold, 200, 3);
+            }
+        }
+        this.fx.Text(640, 340, "锁砖解除!", BkArt.Gold, 30);
+        BkSfx.Power();
+    }
+
+    void Explode(Brick k) {
+        k.alive = false;
+        double cx = this.BX(k) + k.w / 2; double cy = this.BY(k) + k.h / 2;
+        this.fx.Burst(cx, cy, 34, 0xFFFF8A2A, 420, 5);
+        this.fx.Burst(cx, cy, 16, 0xFFFFE27A, 260, 3);
+        this.fx.Shake(7);
+        this.fx.Flash(0xFFFF8A2A, 0.5);
+        BkMeta.Add(BkMeta.SBlasts, 1);
+        BkSfx.Boom();
+        for (int i = 0; i < this.bricks.Count; i = i + 1) {
+            Brick o = this.bricks[i];
+            if (!o.alive || o == k) { continue; }
+            double ox = this.BX(o) + o.w / 2; double oy = this.BY(o) + o.h / 2;
+            if (Math.Abs(ox - cx) > BW * 1.5 || Math.Abs(oy - cy) > BH * 1.5) { continue; }
+            if (o.type == 2) { if (o.fuse < 0) { o.fuse = 0.09; } continue; }
+            if (this.Solid(o)) { o.flash = 1; continue; }
+            if (o.type == 5) { o.visible = true; }
+            this.Damage(o, 99, false);
+        }
+        if (this.boss != null && this.boss.alive && Math.Abs(this.boss.x - cx) < this.boss.w / 2 + BW && Math.Abs(this.boss.y - cy) < this.boss.h / 2 + BH) {
+            this.DamageBoss(2, cx, cy);
+        }
+    }
+
+    void AddScore(int n) {
+        int v = (int)(n * (1 + 0.2 * this.perk[11]) * this.scoreMul);
+        this.score = this.score + v; this.levelScore = this.levelScore + v;
+    }
+
+    void Drop(double x, double y) {
+        int[] w = new int[] { 18, 18, 14, 13, 12, 10, 4, Math.Max(2, 11 - 3 * this.perk[7]) };
+        int tot = 0;
+        for (int i = 0; i < w.Length; i = i + 1) { tot = tot + w[i]; }
+        int r = this.rng.Range(tot);
+        int kind = 0;
+        for (int i = 0; i < w.Length; i = i + 1) { if (r < w[i]) { kind = i; break; } r = r - w[i]; }
+        this.SpawnCap(x, y, kind);
+    }
+    public void SpawnCap(double x, double y, int kind) {
+        Capsule c = new Capsule(); c.x = x; c.y = y; c.kind = kind;
+        this.caps.Add(c);
+    }
+
+    public void Apply(int kind, double x) {
+        int col = BkArt.CapColor(kind);
+        if (kind == 0) { this.expand = Math.Min(3, this.expand + 1); this.shrinkT = 0; }
+        else if (kind == 1) {
+            int n = this.balls.Count;
+            for (int i = 0; i < n && this.balls.Count < 12; i = i + 1) {
+                Ball s = this.balls[i];
+                for (int j = -1; j <= 1; j = j + 2) {
+                    Ball nb = new Ball();
+                    nb.x = s.x; nb.y = s.y; nb.speed = s.speed;
+                    double a = Math.Atan2(s.vx, -s.vy) + j * 0.45;
+                    if (s.stuck) { a = j * 0.5; nb.y = PY - R - 2; }
+                    nb.vx = Math.Sin(a) * nb.speed; nb.vy = -Math.Cos(a) * nb.speed;
+                    this.balls.Add(nb);
+                }
+            }
+        }
+        else if (kind == 2) { this.slowT = 9; }
+        else if (kind == 3) { this.laserT = 10; }
+        else if (kind == 4) { this.catchT = 12; }
+        else if (kind == 5) { this.fireT = 8; }
+        else if (kind == 6) { this.lives = Math.Min(7, this.lives + 1); }
+        else if (kind == 7) { this.shrinkT = 10; this.expand = 0; }
+        if (kind == 7) { BkSfx.Bad(); } else { BkSfx.Power(); }
+        this.fx.Text(x, PY - 40, BkArt.CapName(kind), G.Lerp(col, 0xFFFFFFFF, 0.4), 24);
+        this.fx.Burst(x, PY, 18, col, 300, 3.5);
+        this.AddScore(25);
+    }
+
+    void LoseLife() {
+        this.lives = this.lives - 1;
+        this.livesLostLevel = this.livesLostLevel + 1;
+        this.livesLostRun = this.livesLostRun + 1;
+        this.lostWhileStunned = this.time - this.lastStunAt < 1.6;
+        this.fx.Shake(10);
+        this.fx.Flash(0xFFFF2A4A, 0.8);
+        this.expand = 0;
+        this.slowT = 0; this.laserT = 0; this.catchT = 0; this.fireT = 0; this.shrinkT = 0; this.stunT = 0;
+        this.caps.Clear(); this.bolts.Clear(); this.shots.Clear();
+        BkSfx.Lose();
+        if (this.lives <= 0) {
+            this.phase = 2; this.phaseT = 0;
+            BkSfx.Over();
+            return;
+        }
+        this.ResetBall();
+    }
+
+    void Clear() {
+        this.phase = 1; this.phaseT = 0;
+        this.stars = this.livesLostLevel == 0 ? 3 : (this.livesLostLevel == 1 ? 2 : 1);
+        int bonus = 200 + this.lives * 100;
+        this.AddScore(bonus);
+        this.caps.Clear(); this.bolts.Clear(); this.shots.Clear();
+        this.fx.Confetti(640, 720, 120, 760);
+        BkMeta.Add(BkMeta.SCleared, 1);
+        if (this.livesLostLevel == 0) { BkMeta.Add(BkMeta.SNoMiss, 1); }
+        if (this.diff == 2) { BkMeta.Add(BkMeta.SHard, 1); }
+        BkSfx.Clear();
+    }
+
+    public void ForceClear() {
+        for (int i = 0; i < this.bricks.Count; i = i + 1) { if (this.bricks[i].type != 1) { this.bricks[i].alive = false; this.bricks[i].regenT = -1; } }
+        if (this.boss != null) { this.boss.alive = false; }
+        this.Clear();
+    }
+    public void ForceOver() {
+        this.lives = 1;
+        this.balls.Clear();
+        this.LoseLife();
+    }
+
+    // ---------------- 绘制 ----------------
+    public void Draw() {
+        G.Shadow(FX0 - 8, FY0 - 12, FX1 - FX0 + 16, 720 - FY0 + 40, 18, 24, 0xC0000000);
+        G.RGrad(FX0 - 8, FY0 - 12, FX1 - FX0 + 16, 720 - FY0 + 40, 18, BkArt.fieldTop, BkArt.fieldBot);
+        for (int i = 1; i < 13; i = i + 1) { G.Line(GX0 + i * BW, FY0, GX0 + i * BW, 720, 0x0CFFFFFF, 1); }
+        for (int i = 1; i < 24; i = i + 1) { G.Line(FX0, FY0 + i * 28, FX1, FY0 + i * 28, 0x0AFFFFFF, 1); }
+        double pulse = 0.6 + 0.4 * Math.Sin(this.time * 2);
+        G.Rect(FX0 - 6, FY0 - 10, 4, 740, G.A(BkArt.Cyan, 0.7 * pulse + 0.2));
+        G.Rect(FX1 + 2, FY0 - 10, 4, 740, G.A(BkArt.Magenta, 0.7 * pulse + 0.2));
+        G.Rect(FX0 - 6, FY0 - 10, FX1 - FX0 + 12, 4, BkArt.Violet);
+        G.Glow(FX0 - 4, 360, 60, G.A(BkArt.Cyan, 0.25), 60);
+        G.Glow(FX1 + 4, 360, 60, G.A(BkArt.Magenta, 0.25), 60);
+
+        // 传送门
+        for (int i = 0; i < this.portals.Count; i = i + 1) {
+            Portal p = this.portals[i];
+            BkArt.Portal(p.x, p.y, i % 2 == 0 ? 0xFFB46BFF : BkArt.Cyan, p.spin);
+        }
+        // 砖（传送带行裁到场内）
+        int cx0 = G.X(GX0); int cw = G.X(GX0 + SPAN) - cx0;
+        G.c.PushClip(cx0 - 2, G.Y(FY0), cw + 4, G.Y(720) - G.Y(FY0));
+        for (int i = 0; i < this.bricks.Count; i = i + 1) {
+            Brick b = this.bricks[i];
+            if (b.escort) { continue; }
+            if (!b.alive) {
+                if (b.regenT >= 0) { BkArt.Ghost(this.BX(b), b.y, b.w, b.h, 1 - b.regenT / 10, this.time); }
+                continue;
+            }
+            double x = this.BX(b);
+            this.DrawBrick(b, x, b.y);
+            if (b.row < this.rowMode.Length && this.rowMode[b.row] == 2 && x + b.w > GX0 + SPAN) { this.DrawBrick(b, x - SPAN, b.y); }
+        }
+        G.c.PopClip();
+        for (int i = 0; i < this.rowMode.Length; i = i + 1) {
+            if (this.rowMode[i] == 2) {
+                double yy = GY0 + i * BH + BH / 2;
+                double dir = i % 2 == 0 ? 1 : -1;
+                for (int a = 0; a < 2; a = a + 1) {
+                    double ax = a == 0 ? FX0 + 6 : FX1 - 6;
+                    G.TextC(ax, yy, dir > 0 ? "›" : "‹", G.A(BkArt.Cyan, 0.7), 18, true);
+                }
+            }
+        }
+        // 首领与护卫
+        if (this.boss != null) {
+            for (int i = 0; i < this.bricks.Count; i = i + 1) {
+                Brick b = this.bricks[i];
+                if (b.escort && b.alive) { this.DrawBrick(b, this.BX(b), this.BY(b)); }
+            }
+            Boss k = this.boss;
+            if (k.alive || k.deathT < 0.6) {
+                double sc = k.alive ? 1 : 1 + k.deathT * 0.6;
+                BkArt.Boss(k.x, k.y, k.w * sc, k.h * sc, k.tier, k.phase, k.flash, this.time, k.alive ? 1 : Math.Max(0, 1 - k.deathT / 0.6));
+            }
+        }
+        for (int i = 0; i < this.caps.Count; i = i + 1) { BkArt.Capsule(this.caps[i].x, this.caps[i].y, this.caps[i].kind, this.time); }
+        for (int i = 0; i < this.bolts.Count; i = i + 1) {
+            Bolt l = this.bolts[i];
+            G.Glow(l.x, l.y + 8, 16, 0xFFFF4F7A, 120);
+            G.RRect(l.x - 2, l.y, 4, 18, 2, 0xFFFFD0DA);
+        }
+        for (int i = 0; i < this.shots.Count; i = i + 1) {
+            Shot s = this.shots[i];
+            G.Glow(s.x, s.y, 20, 0xFFFF2A4A, 150);
+            G.Circle(s.x, s.y, 7, 0xFFFF3A5A);
+            G.Circle(s.x, s.y, 3.5, 0xFFFFE0E8);
+        }
+        // 底线护盾
+        if (this.shieldCharges > 0) {
+            double a = 0.5 + 0.3 * Math.Sin(this.time * 4);
+            G.Rect(FX0, PY + 38, FX1 - FX0, 3, G.A(0xFF5AD0FF, a));
+            G.Glow(640, PY + 40, 380, G.A(0xFF5AD0FF, 0.12), 60);
+        }
+        int mode = this.laserT > 0 ? 1 : (this.catchT > 0 ? 2 : 0);
+        double charge = this.pulseT > 0 ? this.pulseT / 0.24 : 0;
+        BkArt.Paddle(this.padX, PY, this.padW, PH, mode, charge, this.time);
+        if (this.stunT > 0) {
+            double fl = 0.5 + 0.5 * Math.Sin(this.time * 30);
+            G.RRect(this.padX - this.padW / 2, PY, this.padW, PH, PH / 2, G.A(0xFFFF2A4A, 0.5 * fl + 0.2));
+        }
+        for (int i = 0; i < this.balls.Count; i = i + 1) {
+            Ball b = this.balls[i];
+            if (b.stuck && b.stuckOff == 0 && this.phase == 0) {
+                double a = this.AimAngle();
+                for (int d = 1; d <= 9; d = d + 1) {
+                    double ex = b.x + Math.Sin(a) * d * 22;
+                    double ey = b.y - Math.Cos(a) * d * 22;
+                    G.Circle(ex, ey, 3.2 - d * 0.22, G.A(0xFFFFFFFF, 0.9 - d * 0.08));
+                }
+            }
+        }
+        bool fire = this.fireT > 0;
+        for (int i = 0; i < this.balls.Count; i = i + 1) {
+            Ball b = this.balls[i];
+            int cnt = Math.Min(10, b.tn);
+            for (int t = 1; t < cnt; t = t + 1) {
+                int idx = (b.tn - 1 - t) % 10;
+                double f = 1 - (double)t / 10;
+                G.Circle(b.tx[idx], b.ty[idx], R * f * 0.9, G.A(fire ? 0xFFFF7A2A : BkArt.Cyan, f * 0.35));
+            }
+            BkArt.Ball(b.x, b.y, R, fire, b.charged, this.time);
+        }
+        // 首领血条
+        if (this.boss != null && this.boss.alive) {
+            Boss k = this.boss;
+            double bw = 440; double bx = 640 - bw / 2; double by = 58;
+            G.RRect(bx - 4, by - 4, bw + 8, 22, 11, 0xC0000000);
+            double f = (double)k.hp / k.maxHp;
+            G.RGrad(bx, by, bw * f, 14, 7, 0xFFFF6A8A, 0xFFB0204A);
+            G.Line(bx + bw * 0.33, by, bx + bw * 0.33, by + 14, 0x80FFFFFF, 1.5);
+            G.Line(bx + bw * 0.66, by, bx + bw * 0.66, by + 14, 0x80FFFFFF, 1.5);
+            G.TextC(640, by + 30, k.name + "  ·  第 " + Convert.ToString(k.phase) + " 阶段", 0xFFFFD0DA, 14, true);
+            if (k.phaseT < 1.6 && k.phase > 1) {
+                double a = Math.Min(1, (1.6 - k.phaseT) * 2);
+                G.TextC(640, 300, "第 " + Convert.ToString(k.phase) + " 阶段！", G.A(0xFFFF5A7A, a), 36, true);
+            }
+        }
+    }
+
+    void DrawBrick(Brick b, double x, double y) {
+        double fl = b.flash > 0 ? b.flash : 0;
+        if (b.fuse >= 0) { fl = 1; }
+        if (b.type <= 3) { BkArt.Brick(x, y, b.w, b.h, b.type, b.hp, b.maxHp, b.hue, fl, this.time); }
+        else { BkArt.BrickEx(x, y, b.w, b.h, b.type, b.hp, b.maxHp, b.hue, fl, this.time, b.visible, this.ShieldOn(b), this.keysAlive > 0); }
+    }
+
+    public void DrawIntro() {
+        if (this.introT > 2.4 || this.phase != 0) { return; }
+        double a = this.introT < 1.8 ? 1 : (2.4 - this.introT) / 0.6;
+        double s = Ease.OutBack(Math.Min(1, this.introT * 3));
+        bool tip = this.levelTip != null && this.levelTip != "";
+        double h = tip ? 140 : 110;
+        G.Rect(FX0, 300, FX1 - FX0, h, G.A(0xFF000000, a * 0.55));
+        string head = this.mode == 0 ? "第 " + Convert.ToString(this.levelIdx + 1) + " 关" : (this.mode == 2 ? "每日挑战 · 第 " + Convert.ToString(this.stage) + " 层" : "无尽 · 第 " + Convert.ToString(this.stage) + " 层");
+        if (this.boss != null) { head = head + " · 首领战"; }
+        G.TextC(640, 330, head, G.A(this.boss != null ? 0xFFFF6A8A : BkArt.Cyan, a), 22, true);
+        G.TextC(640 + 2, 372 + 3, this.levelName, G.A(0xFF000000, a * 0.6), 40 * s, true);
+        G.TextC(640, 372, this.levelName, G.A(0xFFFFFFFF, a), 40 * s, true);
+        if (tip) { G.TextC(640, 414, this.levelTip, G.A(0xFFFFE27A, a), 17, true); }
+    }
+}

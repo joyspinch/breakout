@@ -1,0 +1,117 @@
+using System;
+using System.Collections.Generic;
+using Kit;
+
+// 局外成长：统计、成就、主题、天赋定义与日期工具
+public class BkMeta {
+    // ---- 统计项 ----
+    public const int SBricks = 0;
+    public const int SBoss = 1;
+    public const int SCombo = 2;       // 最大值
+    public const int SCleared = 3;
+    public const int SThree = 4;       // 派生：三星关卡数
+    public const int SEndless = 5;     // 最大值：无尽最深层
+    public const int SDaily = 6;
+    public const int SPerks = 7;
+    public const int SCaps = 8;
+    public const int SBlasts = 9;
+    public const int SPortal = 10;
+    public const int SPulse = 11;
+    public const int SKeys = 12;
+    public const int SReveal = 13;
+    public const int SRuns = 14;
+    public const int SNoMiss = 15;
+    public const int SHigh = 16;       // 最大值
+    public const int SLaser = 17;
+    public const int SStars = 18;      // 派生：总星数
+    public const int SHard = 19;
+    public const int SBossClean = 20;
+    public const int SRegen = 21;
+    public const int NStats = 22;
+
+    public static int[] stats = new int[NStats];
+    public static bool enabled = true;
+
+    public static void Add(int id, int n) { if (BkMeta.enabled) { BkMeta.stats[id] = BkMeta.stats[id] + n; } }
+    public static void Max(int id, int v) { if (BkMeta.enabled && v > BkMeta.stats[id]) { BkMeta.stats[id] = v; } }
+
+    // ---- 成就 ----
+    public static string[] achName = new string[] {
+        "初次破壁", "碎砖工", "拆迁队", "连击新手", "连击大师", "闯关者", "远征者", "完美主义",
+        "全星收藏", "守门人倒下", "首领猎手", "无伤斩首", "深潜", "深渊行者", "每日打卡", "构筑师",
+        "胶囊收藏家", "爆破专家", "虫洞旅人", "精准射手", "开锁匠", "显形术", "零失误", "万分选手",
+        "硬核玩家", "激光狂人", "生生不息" };
+    public static string[] achDesc = new string[] {
+        "打碎第 1 块砖", "累计打碎 500 块砖", "累计打碎 3000 块砖", "一次打出 20 连击", "一次打出 60 连击",
+        "累计通关 10 次", "累计通关 40 次", "10 个关卡拿满三星", "收集全部 120 颗星", "击败 1 次首领",
+        "累计击败 6 次首领", "一条命不丢击败首领", "无尽模式到达第 10 层", "无尽模式到达第 25 层", "完成 3 次每日挑战",
+        "累计选择 30 次强化", "累计接住 100 个胶囊", "引爆 100 块爆破砖", "穿越传送门 50 次", "精准回击 100 次",
+        "打碎 20 块钥匙砖", "揭开 50 块隐形砖", "零失误通关 15 次", "一轮闯关拿到 30000 分", "硬核难度通关 5 次",
+        "发射 500 道激光", "打碎 60 块再生砖" };
+    public static int[] achStat = new int[] { SBricks, SBricks, SBricks, SCombo, SCombo, SCleared, SCleared, SThree,
+        SStars, SBoss, SBoss, SBossClean, SEndless, SEndless, SDaily, SPerks,
+        SCaps, SBlasts, SPortal, SPulse, SKeys, SReveal, SNoMiss, SHigh, SHard, SLaser, SRegen };
+    public static int[] achGoal = new int[] { 1, 500, 3000, 20, 60, 10, 40, 10,
+        120, 1, 6, 1, 10, 25, 3, 30,
+        100, 100, 50, 100, 20, 50, 15, 30000, 5, 500, 60 };
+    public static bool[] achDone = new bool[27];
+    public static int AchCount() { return BkMeta.achName.Length; }
+    public static double AchProgress(int i) {
+        double v = BkMeta.stats[BkMeta.achStat[i]];
+        return Math.Min(1.0, v / BkMeta.achGoal[i]);
+    }
+    public static int AchUnlocked() { int n = 0; for (int i = 0; i < BkMeta.AchCount(); i = i + 1) { if (BkMeta.achDone[i]) { n = n + 1; } } return n; }
+    // 返回新解锁的成就序号（一次一个），没有则 -1
+    public static int CheckNew() {
+        if (!BkMeta.enabled) { return -1; }
+        for (int i = 0; i < BkMeta.AchCount(); i = i + 1) {
+            if (!BkMeta.achDone[i] && BkMeta.stats[BkMeta.achStat[i]] >= BkMeta.achGoal[i]) { BkMeta.achDone[i] = true; return i; }
+        }
+        return -1;
+    }
+
+    public static void Load(Store st) {
+        for (int i = 0; i < NStats; i = i + 1) { BkMeta.stats[i] = st.GetInt("st" + Convert.ToString(i), 0); }
+        for (int i = 0; i < BkMeta.AchCount(); i = i + 1) { BkMeta.achDone[i] = st.GetInt("ach" + Convert.ToString(i), 0) == 1; }
+    }
+    public static void Save(Store st) {
+        for (int i = 0; i < NStats; i = i + 1) { st.SetInt("st" + Convert.ToString(i), BkMeta.stats[i]); }
+        for (int i = 0; i < BkMeta.AchCount(); i = i + 1) { st.SetInt("ach" + Convert.ToString(i), BkMeta.achDone[i] ? 1 : 0); }
+    }
+    public static void Reset() {
+        for (int i = 0; i < NStats; i = i + 1) { BkMeta.stats[i] = 0; }
+        for (int i = 0; i < BkMeta.AchCount(); i = i + 1) { BkMeta.achDone[i] = false; }
+    }
+
+    // ---- 主题（总星数解锁）----
+    public static string[] themeName = new string[] { "霓虹", "深海", "熔岩", "极光", "黑金" };
+    public static int[] themeStars = new int[] { 0, 20, 45, 75, 105 };
+    public static int ThemeCount() { return 5; }
+
+    // ---- 强化（每关之间三选一，可叠 3 级）----
+    public const int NPerks = 12;
+    public static string[] perkName = new string[] { "宽板", "双发", "重击", "磁吸", "续命", "激光启动", "连击护符", "幸运星", "底线护盾", "烈焰开场", "稳速", "金手指" };
+    public static string[] perkDesc = new string[] {
+        "挡板永久加宽 18", "发球时额外射出 1 颗球", "球的伤害 +1", "胶囊自动飞向挡板",
+        "立刻 +1 生命", "每关开局自带 6 秒激光", "普通接球只损失一半连击", "胶囊掉率 +50%，坏胶囊更少",
+        "每关可挡住 1 次漏球", "每关开局自带 5 秒烈焰", "球速 -8%", "得分 +20%" };
+    public static string[] perkGlyph = new string[] { "宽", "双", "重", "磁", "命", "光", "链", "幸", "盾", "焰", "稳", "金" };
+    public static int[] perkColor = new int[] { 0xFF3FA8FF, 0xFFB46BFF, 0xFFFF6A5A, 0xFF4FE0C8, 0xFFFF5AA8, 0xFFFF4F7A,
+        0xFFFFC94D, 0xFF8AF07A, 0xFF5AD0FF, 0xFFFF8A2A, 0xFF9AA4D8, 0xFFFFD34D };
+
+    // ---- 日期：UTC 天数 → 年月日 ----
+    public static int Today() { return (int)(DateTime.GetCurrentUnixMilliseconds() / 86400000L); }
+    public static string DateText(int days) {
+        int z = days + 719468;
+        int era = z / 146097;
+        int doe = z - era * 146097;
+        int yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+        int y = yoe + era * 400;
+        int doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+        int mp = (5 * doy + 2) / 153;
+        int d = doy - (153 * mp + 2) / 5 + 1;
+        int m = mp < 10 ? mp + 3 : mp - 9;
+        if (m <= 2) { y = y + 1; }
+        return Convert.ToString(y) + "-" + (m < 10 ? "0" : "") + Convert.ToString(m) + "-" + (d < 10 ? "0" : "") + Convert.ToString(d);
+    }
+}
