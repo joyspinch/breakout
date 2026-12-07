@@ -66,8 +66,9 @@ public class BkPlay {
     public const double SPAN = 728;   // 13 * BW
 
     public int levelIdx;              // 战役关卡序号（无尽模式为层数-1）
-    public string levelName;
-    public string levelTip;
+    public BkLevel cur;
+    public string LevelName() { return this.cur == null ? "" : this.cur.Title(); }
+    public string LevelTip() { return this.cur == null ? "" : this.cur.Tip(); }
     public List<Brick> bricks;
     public List<Ball> balls;
     public List<Capsule> caps;
@@ -156,8 +157,7 @@ public class BkPlay {
     public void LoadLevel(BkLevel L, int idx) {
         this.levelIdx = idx;
         this.lastLevel = this.mode == 0 && idx == BkLevels.All().Count - 1;
-        this.levelName = L.name;
-        this.levelTip = L.tip;
+        this.cur = L;
         this.bricks = new List<Brick>();
         this.portals = new List<Portal>();
         this.rowAmp = new double[L.rows.Length];
@@ -231,10 +231,7 @@ public class BkPlay {
     }
 
     // ---------------- 首领 ----------------
-    public static string BossName(int tier) {
-        string[] n = new string[] { "", "守门棱镜", "镜像蜂后", "熔核巨像", "终焉棱心" };
-        return n[Math.Max(1, Math.Min(4, tier))];
-    }
+    public static string BossName(int tier) { return BkTr.BossName(Math.Max(1, Math.Min(4, tier))); }
     void SpawnBoss(int tier) {
         Boss b = new Boss();
         b.tier = tier;
@@ -323,7 +320,7 @@ public class BkPlay {
         if (b.hp <= 0) {
             b.hp = 0; b.alive = false; b.deathT = 0;
             this.fx.Shake(16); this.fx.Flash(0xFFFFFFFF, 1.0);
-            this.fx.Text(640, 300, b.name + " 击破！", 0xFFFFE27A, 40);
+            this.fx.Text(640, 300, Tr.F("play.boss_down", "{0} 击破！", BkPlay.BossName(b.tier)), 0xFFFFE27A, 40);
             BkSfx.Boom();
             for (int i = 0; i < this.bricks.Count; i = i + 1) {
                 Brick k = this.bricks[i];
@@ -533,7 +530,7 @@ public class BkPlay {
                 this.stunT = 0.8;
                 this.lastStunAt = this.time;
                 this.fx.Burst(s.x, PY, 22, 0xFFFF3A5A, 300, 3.5);
-                this.fx.Text(this.padX, PY - 40, "挡板瘫痪!", 0xFFFF7A8A, 22);
+                this.fx.Text(this.padX, PY - 40, Tr.T("play.stunned", "挡板瘫痪!"), 0xFFFF7A8A, 22);
                 this.fx.Shake(6);
                 BkSfx.Bad();
             }
@@ -581,7 +578,7 @@ public class BkPlay {
                 this.shieldCharges = this.shieldCharges - 1;
                 b.vy = -Math.Abs(b.vy); b.y = PY + 34;
                 this.fx.Burst(b.x, PY + 40, 20, 0xFF5AD0FF, 280, 3);
-                this.fx.Text(b.x, PY - 20, "护盾!", 0xFF9AE8FF, 20);
+                this.fx.Text(b.x, PY - 20, Tr.T("play.shield", "护盾!"), 0xFF9AE8FF, 20);
                 BkSfx.Steel();
             }
             if (b.y > 740) { b.alive = false; break; }
@@ -646,7 +643,7 @@ public class BkPlay {
             this.pulses = this.pulses + 1;
             BkMeta.Add(BkMeta.SPulse, 1);
             this.fx.Burst(b.x, PY, 16, 0xFFFFFFFF, 260, 3);
-            this.fx.Text(b.x, PY - 36, "精准回击", 0xFFBFFBFF, 20);
+            this.fx.Text(b.x, PY - 36, Tr.T("play.pulse", "精准回击"), 0xFFBFFBFF, 20);
             BkSfx.Pulse();
         } else {
             int lv = this.perk[6];
@@ -673,7 +670,7 @@ public class BkPlay {
                     if (ay > -40 || !this.ClearLine(b.x, b.y, tx[j], ty[j])) { continue; }
                     double al = Math.Sqrt(ax * ax + ay * ay);
                     b.vx = ax / al * b.speed; b.vy = ay / al * b.speed;
-                    this.fx.Text(b.x, PY - 60, "辅助瞄准", 0xFF9AE8FF, 16);
+                    this.fx.Text(b.x, PY - 60, Tr.T("play.assist", "辅助瞄准"), 0xFF9AE8FF, 16);
                     break;
                 }
             }
@@ -801,7 +798,7 @@ public class BkPlay {
             double chance = (k.type == 3 ? 100 : 12) * (1 + 0.5 * this.perk[7]);
             if (this.rng.Range(100) < chance) { this.Drop(cx, cy); }
             if (this.combo == 10 || this.combo == 20 || this.combo == 35 || this.combo == 60) {
-                this.fx.Text(640, 380, "连击 ×" + Convert.ToString(this.combo), 0xFFFFE27A, 34);
+                this.fx.Text(640, 380, Tr.F("play.combo", "连击 ×{0}", Convert.ToString(this.combo)), 0xFFFFE27A, 34);
             }
         } else {
             this.AddScore(2 * this.mult);
@@ -818,7 +815,7 @@ public class BkPlay {
                 this.fx.Burst(this.BX(b) + b.w / 2, b.y + b.h / 2, 8, BkArt.Gold, 200, 3);
             }
         }
-        this.fx.Text(640, 340, "锁砖解除!", BkArt.Gold, 30);
+        this.fx.Text(640, 340, Tr.T("play.unlocked", "锁砖解除!"), BkArt.Gold, 30);
         BkSfx.Power();
     }
 
@@ -1048,10 +1045,11 @@ public class BkPlay {
             G.RGrad(bx, by, bw * f, 14, 7, 0xFFFF6A8A, 0xFFB0204A);
             G.Line(bx + bw * 0.33, by, bx + bw * 0.33, by + 14, 0x80FFFFFF, 1.5);
             G.Line(bx + bw * 0.66, by, bx + bw * 0.66, by + 14, 0x80FFFFFF, 1.5);
-            G.TextC(640, by + 30, k.name + "  ·  第 " + Convert.ToString(k.phase) + " 阶段", 0xFFFFD0DA, 14, true);
+            string bl = Tr.F("play.boss_phase", "{0}  ·  第 {1} 阶段", BkPlay.BossName(k.tier), Convert.ToString(k.phase));
+            G.TextC(640, by + 30, bl, 0xFFFFD0DA, Tr.Fit(bl, 460, 14, 10), true);
             if (k.phaseT < 1.6 && k.phase > 1) {
                 double a = Math.Min(1, (1.6 - k.phaseT) * 2);
-                G.TextC(640, 300, "第 " + Convert.ToString(k.phase) + " 阶段！", G.A(0xFFFF5A7A, a), 36, true);
+                G.TextC(640, 300, Tr.F("play.phase", "第 {0} 阶段！", Convert.ToString(k.phase)), G.A(0xFFFF5A7A, a), 36, true);
             }
         }
     }
@@ -1067,14 +1065,18 @@ public class BkPlay {
         if (this.introT > 2.4 || this.phase != 0) { return; }
         double a = this.introT < 1.8 ? 1 : (2.4 - this.introT) / 0.6;
         double s = Ease.OutBack(Math.Min(1, this.introT * 3));
-        bool tip = this.levelTip != null && this.levelTip != "";
+        string tipTxt = this.LevelTip();
+        string nameTxt = this.LevelName();
+        bool tip = tipTxt != null && tipTxt != "";
+        double fw = FX1 - FX0 - 40;
         double h = tip ? 140 : 110;
         G.Rect(FX0, 300, FX1 - FX0, h, G.A(0xFF000000, a * 0.55));
-        string head = this.mode == 0 ? "第 " + Convert.ToString(this.levelIdx + 1) + " 关" : (this.mode == 2 ? "每日挑战 · 第 " + Convert.ToString(this.stage) + " 层" : "无尽 · 第 " + Convert.ToString(this.stage) + " 层");
-        if (this.boss != null) { head = head + " · 首领战"; }
-        G.TextC(640, 330, head, G.A(this.boss != null ? 0xFFFF6A8A : BkArt.Cyan, a), 22, true);
-        G.TextC(640 + 2, 372 + 3, this.levelName, G.A(0xFF000000, a * 0.6), 40 * s, true);
-        G.TextC(640, 372, this.levelName, G.A(0xFFFFFFFF, a), 40 * s, true);
-        if (tip) { G.TextC(640, 414, this.levelTip, G.A(0xFFFFE27A, a), 17, true); }
+        string head = this.mode == 0 ? Tr.F("hud.level_n", "第 {0} 关", Convert.ToString(this.levelIdx + 1)) : (this.mode == 2 ? Tr.F("intro.daily_n", "每日挑战 · 第 {0} 层", Convert.ToString(this.stage)) : Tr.F("intro.endless_n", "无尽 · 第 {0} 层", Convert.ToString(this.stage)));
+        if (this.boss != null) { head = Tr.F("intro.boss_suffix", "{0} · 首领战", head); }
+        G.TextC(640, 330, head, G.A(this.boss != null ? 0xFFFF6A8A : BkArt.Cyan, a), Tr.Fit(head, fw, 22, 13), true);
+        double ns = Tr.Fit(nameTxt, fw, 40, 20) * s;
+        G.TextC(640 + 2, 372 + 3, nameTxt, G.A(0xFF000000, a * 0.6), ns, true);
+        G.TextC(640, 372, nameTxt, G.A(0xFFFFFFFF, a), ns, true);
+        if (tip) { G.TextC(640, 414, tipTxt, G.A(0xFFFFE27A, a), Tr.Fit(tipTxt, fw, 17, 11), true); }
     }
 }

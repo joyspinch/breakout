@@ -89,8 +89,35 @@
   - 重玩新手教学
   - 操作说明
   - 重置存档：需要点两次确认
-  - 全屏：宿主暂不提供全屏切换，窗口可以自由缩放，画面按比例适配
+  - 语言：切换后立即生效（16 种）
+  - 全屏：设置页开关，或随时按 F11；状态会记住
 - **存档文件**：`~/.zan-prism/profile.txt`。内容包括已解锁关卡、每关星级与最佳分、最高分、无尽纪录、每日最佳、统计与成就、设置、主题和进行中的闯关。每关结束、每次选完强化、每次解锁成就时都会写盘。
+
+## 语言
+
+支持 16 种语言：简体中文（源语言，写在代码里）、繁體中文、English、日本語、한국어、Русский、Español、Português (BR)、Deutsch、Français、Italiano、Polski、Türkçe、Tiếng Việt、ไทย、Bahasa Indonesia。
+
+- **首次启动**会先显示语言选择页，预选系统语言。之后可以在「设置 → 语言」随时切换，立即生效。语言选择保存在 `~/.zan-prism/lang.txt`。
+- **全屏**：设置页的全屏开关，或随时按 F11。
+- **文字来源**：所有面向玩家的文字都经过 `Tr.T` / `Tr.F`（`common/kit/Tr.zan`），句子用 `{0}{1}` 占位而不是字符串拼接。按钮和标签用 `Tr.Fit` 自动缩字号；段落用 `WrapFit` 断行（泰文优先按空格断，行首不出现泰文附加符号或中日韩收尾标点），放不下再缩字号。
+- **数据表文字**（关卡名与提示、首领、胶囊、强化、成就、主题、无尽关卡名）的键是拼出来的，`lang.py extract` 扫不到。所以由 `client/tools/gen_bktr.py` 从中文数据表生成 `client/src/BkTr.zan`，里面每条都是字面量 `Tr.T("perk.3.name", "磁吸")`。**改了数据表就重跑 `python3 client/tools/gen_bktr.py`。**
+- **翻译文件**：译文写在 `lang/src/<code>.tsv`（`键\t译文`，方便逐行对照），由 `python3 lang/src/tsv2json.py` 转成 `lang/<code>.json`。繁中由 `lang/src/make_hant.py` 从简中转换（台湾用语，人工核对过）。专有名词的统一译名见 `lang/GLOSSARY.md`。
+- **调试与日志**：自测输出（`BK_SIM`）和日志保持中文，不翻译。
+
+加一个键或改文字的流程：
+
+```bash
+python3 client/tools/gen_bktr.py                                   # 数据表有改动时
+python3 ../tools/lang.py extract client/src                         # 更新 lang/zh-Hans.json
+# 在 lang/src/*.tsv 里补译文，然后：
+python3 lang/src/tsv2json.py                                        # tsv → json，并报告每种语言的缺键/多键
+python3 ../tools/lang.py check client/src                           # 必须全部 missing 0 / placeholder 0
+python3 ../common/platform/tools/loc.py check lang --base zh-Hans --langs all   # 残留汉字 / 空串 / 超长
+./build.sh                                                          # 构建前会自动 gen 出 client/src/LangData.zan
+KIT_LANG=de KIT_OFFSCREEN=1 KIT_MUTE=1 BK_HEADLESS=1 BK_TOUR=$PWD/shots/i18n/de ./build/mac/breakout   # 指定语言巡演；缺键会打印 [lang] missing
+```
+
+当前状态：347 个键 × 15 种外语全部覆盖，两项检查 0 错误（`loc.py` 仅有「超长」警告，因为中文本身很短）。en / ja / ru / de / th 与 zh-Hans 的完整巡演（各 23 张）都已逐张检查，没有溢出、截断、重叠或残留中文，`[lang] missing` 为 0。
 
 ## 内容清单
 
@@ -114,7 +141,7 @@
 ./build.sh                                                                        # → build/mac/breakout（--publish 静态链接）
 ./build/mac/breakout                                                              # 运行
 KIT_MUTE=1 BK_SIM=1 BK_SIM_N=20 ./build/mac/breakout                              # 无头自测：单关、完整闯关（三难度）、无尽，打印下方表格
-KIT_OFFSCREEN=1 KIT_MUTE=1 BK_HEADLESS=1 BK_TOUR=$PWD/shots ./build/mac/breakout   # 无窗口离屏巡演，22 张 .zpx
+KIT_OFFSCREEN=1 KIT_MUTE=1 BK_HEADLESS=1 BK_TOUR=$PWD/shots ./build/mac/breakout   # 无窗口离屏巡演，23 张 .zpx
 python3 ../tools/mac/zpx2png.py shots/*.zpx                                       # 转 PNG
 python3 client/tools/levels_gen.py client/src/BkLevels.zan                        # 由关卡表生成 BkLevels.zan，校验行宽与传送门成对
 ```
@@ -123,7 +150,7 @@ python3 client/tools/levels_gen.py client/src/BkLevels.zan                      
 
 - `BK_HEADLESS=1` 时不创建窗口，直接驱动模拟并离屏截图。锁屏状态下 GuiHost 收不到帧，必须用这种方式。
 - 巡演使用单独的存档 `tour.txt` 和 `tour-scratch.txt`，不会动玩家进度。
-- 巡演覆盖这些画面：主菜单、选关、教学 4 步、传送门关、钥匙关、三场首领战、结算、强化三选一、构筑 HUD、暂停、无尽、每日、失败页、成就、主题、设置、熔岩主题。
+- 巡演覆盖这些画面：主菜单、选关、教学 4 步、传送门关、钥匙关、三场首领战、结算、强化三选一、构筑 HUD、暂停、无尽、每日、失败页、成就、主题、设置、语言选择、熔岩主题。
 
 ## 验证数据（自动玩家，`BK_SIM_N=20`）
 
@@ -203,6 +230,8 @@ python3 client/tools/levels_gen.py client/src/BkLevels.zan                      
 - 锁屏环境下没法真机试玩，手感（鼠标跟随、音量滑条拖动）和声音实际播放都没有人工验证过。数据全部来自自动玩家。
 - 机器人不会瞄准，所以依赖瞄准的关卡在数据里偏难，真人体验可能偏易。首领对真人的难度也没有实测。
 - 传送带行在两侧折返时，砖块的碰撞判定只按主体位置计算（画面上会有折返的半块砖）。
-- 宿主不提供全屏切换；主题只改变配色，没有新增几何样式。
+- 主题只改变配色，没有新增几何样式。
+- 译文由开发者自己翻译，没有经过母语玩家审校；另外 10 种语言（zh-Hant、ko、es、pt-BR、fr、it、pl、tr、vi、id）通过了检查，但没有逐张巡演截图。
+- 泰文的超长单词仍会按字断行（泰文没有词间空格，没有分词词典）。
 - 每日挑战用 UTC 日期，不是本地时区。
 - `legacy/` 保存改造前的源码（src-v1）、素材、用例、工具和旧文档。

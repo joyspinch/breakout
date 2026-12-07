@@ -1,0 +1,236 @@
+// 由 client/tools/gen_bktr.py 生成，勿手改：数据表文字的字面量键（供 tools/lang.py extract 扫描）。
+using System;
+using Kit;
+
+public class BkTr {
+    public static string LevelName(int i) {
+        if (i == 0) { return Tr.T("level.0.name", "初光"); }
+        if (i == 1) { return Tr.T("level.1.name", "棱面"); }
+        if (i == 2) { return Tr.T("level.2.name", "双塔"); }
+        if (i == 3) { return Tr.T("level.3.name", "引信"); }
+        if (i == 4) { return Tr.T("level.4.name", "钢之栅"); }
+        if (i == 5) { return Tr.T("level.5.name", "流转"); }
+        if (i == 6) { return Tr.T("level.6.name", "蜂巢"); }
+        if (i == 7) { return Tr.T("level.7.name", "要塞"); }
+        if (i == 8) { return Tr.T("level.8.name", "心跳"); }
+        if (i == 9) { return Tr.T("level.9.name", "守门棱镜"); }
+        if (i == 10) { return Tr.T("level.10.name", "幽影"); }
+        if (i == 11) { return Tr.T("level.11.name", "回春"); }
+        if (i == 12) { return Tr.T("level.12.name", "虫洞"); }
+        if (i == 13) { return Tr.T("level.13.name", "流水线"); }
+        if (i == 14) { return Tr.T("level.14.name", "雷区"); }
+        if (i == 15) { return Tr.T("level.15.name", "星门"); }
+        if (i == 16) { return Tr.T("level.16.name", "暗涌"); }
+        if (i == 17) { return Tr.T("level.17.name", "隐门"); }
+        if (i == 18) { return Tr.T("level.18.name", "熔炉"); }
+        if (i == 19) { return Tr.T("level.19.name", "镜像蜂后"); }
+        if (i == 20) { return Tr.T("level.20.name", "锁链"); }
+        if (i == 21) { return Tr.T("level.21.name", "相位"); }
+        if (i == 22) { return Tr.T("level.22.name", "双行流"); }
+        if (i == 23) { return Tr.T("level.23.name", "阶梯"); }
+        if (i == 24) { return Tr.T("level.24.name", "保险库"); }
+        if (i == 25) { return Tr.T("level.25.name", "回旋"); }
+        if (i == 26) { return Tr.T("level.26.name", "迷宫"); }
+        if (i == 27) { return Tr.T("level.27.name", "棱镜"); }
+        if (i == 28) { return Tr.T("level.28.name", "潮汐"); }
+        if (i == 29) { return Tr.T("level.29.name", "熔核巨像"); }
+        if (i == 30) { return Tr.T("level.30.name", "双子星"); }
+        if (i == 31) { return Tr.T("level.31.name", "金库"); }
+        if (i == 32) { return Tr.T("level.32.name", "密钥阵"); }
+        if (i == 33) { return Tr.T("level.33.name", "摆钟"); }
+        if (i == 34) { return Tr.T("level.34.name", "星海"); }
+        if (i == 35) { return Tr.T("level.35.name", "裂隙"); }
+        if (i == 36) { return Tr.T("level.36.name", "迷雾回廊"); }
+        if (i == 37) { return Tr.T("level.37.name", "终局前夜"); }
+        if (i == 38) { return Tr.T("level.38.name", "破壁"); }
+        if (i == 39) { return Tr.T("level.39.name", "终焉棱心"); }
+        return "";
+    }
+
+    public static string LevelTip(int i) {
+        if (i == 0) { return Tr.T("level.0.tip", "打碎所有彩色砖即可过关"); }
+        if (i == 1) { return Tr.T("level.1.tip", "金砖必掉胶囊"); }
+        if (i == 3) { return Tr.T("level.3.tip", "新砖块：爆破砖 —— 碎时炸掉周围一圈"); }
+        if (i == 4) { return Tr.T("level.4.tip", "钢砖打不碎，绕过它"); }
+        if (i == 5) { return Tr.T("level.5.tip", "带箭头的行会左右摆动"); }
+        if (i == 7) { return Tr.T("level.7.tip", "从底部缺口打进去"); }
+        if (i == 9) { return Tr.T("level.9.tip", "首领战：击碎核心，躲开红色弹幕"); }
+        if (i == 10) { return Tr.T("level.10.tip", "新砖块：隐形砖 —— 第一下只会显形"); }
+        if (i == 11) { return Tr.T("level.11.tip", "新砖块：再生砖 —— 10 秒后复原；其他砖清完后不再复原"); }
+        if (i == 12) { return Tr.T("level.12.tip", "新机关：传送门 —— 球从一扇进、另一扇出"); }
+        if (i == 13) { return Tr.T("level.13.tip", "新机关：传送带行会循环滚动"); }
+        if (i == 19) { return Tr.T("level.19.tip", "首领战：蜂后会召唤护卫砖"); }
+        if (i == 20) { return Tr.T("level.20.tip", "新砖块：钥匙砖 —— 打碎全部钥匙，锁砖才能打"); }
+        if (i == 21) { return Tr.T("level.21.tip", "新砖块：相位砖 —— 护盾亮起时打不动"); }
+        if (i == 29) { return Tr.T("level.29.tip", "首领战：巨像会三连发散射"); }
+        if (i == 39) { return Tr.T("level.39.tip", "最终首领：三阶段全力以赴"); }
+        return "";
+    }
+
+    public static string GenName(int i) {
+        if (i == 0) { return Tr.T("gen.0.name", "回响"); }
+        if (i == 1) { return Tr.T("gen.1.name", "裂光"); }
+        if (i == 2) { return Tr.T("gen.2.name", "星尘"); }
+        if (i == 3) { return Tr.T("gen.3.name", "暗潮"); }
+        if (i == 4) { return Tr.T("gen.4.name", "折射"); }
+        if (i == 5) { return Tr.T("gen.5.name", "脉冲"); }
+        if (i == 6) { return Tr.T("gen.6.name", "幻棱"); }
+        if (i == 7) { return Tr.T("gen.7.name", "余烬"); }
+        if (i == 8) { return Tr.T("gen.8.name", "极光"); }
+        if (i == 9) { return Tr.T("gen.9.name", "虚空"); }
+        if (i == 10) { return Tr.T("gen.10.name", "镜渊"); }
+        if (i == 11) { return Tr.T("gen.11.name", "流萤"); }
+        return "";
+    }
+
+    public static string BossName(int i) {
+        if (i == 1) { return Tr.T("boss.1.name", "守门棱镜"); }
+        if (i == 2) { return Tr.T("boss.2.name", "镜像蜂后"); }
+        if (i == 3) { return Tr.T("boss.3.name", "熔核巨像"); }
+        if (i == 4) { return Tr.T("boss.4.name", "终焉棱心"); }
+        return "";
+    }
+
+    public static string AchName(int i) {
+        if (i == 0) { return Tr.T("ach.0.name", "初次破壁"); }
+        if (i == 1) { return Tr.T("ach.1.name", "碎砖工"); }
+        if (i == 2) { return Tr.T("ach.2.name", "拆迁队"); }
+        if (i == 3) { return Tr.T("ach.3.name", "连击新手"); }
+        if (i == 4) { return Tr.T("ach.4.name", "连击大师"); }
+        if (i == 5) { return Tr.T("ach.5.name", "闯关者"); }
+        if (i == 6) { return Tr.T("ach.6.name", "远征者"); }
+        if (i == 7) { return Tr.T("ach.7.name", "完美主义"); }
+        if (i == 8) { return Tr.T("ach.8.name", "全星收藏"); }
+        if (i == 9) { return Tr.T("ach.9.name", "守门人倒下"); }
+        if (i == 10) { return Tr.T("ach.10.name", "首领猎手"); }
+        if (i == 11) { return Tr.T("ach.11.name", "无伤斩首"); }
+        if (i == 12) { return Tr.T("ach.12.name", "深潜"); }
+        if (i == 13) { return Tr.T("ach.13.name", "深渊行者"); }
+        if (i == 14) { return Tr.T("ach.14.name", "每日打卡"); }
+        if (i == 15) { return Tr.T("ach.15.name", "构筑师"); }
+        if (i == 16) { return Tr.T("ach.16.name", "胶囊收藏家"); }
+        if (i == 17) { return Tr.T("ach.17.name", "爆破专家"); }
+        if (i == 18) { return Tr.T("ach.18.name", "虫洞旅人"); }
+        if (i == 19) { return Tr.T("ach.19.name", "精准射手"); }
+        if (i == 20) { return Tr.T("ach.20.name", "开锁匠"); }
+        if (i == 21) { return Tr.T("ach.21.name", "显形术"); }
+        if (i == 22) { return Tr.T("ach.22.name", "零失误"); }
+        if (i == 23) { return Tr.T("ach.23.name", "万分选手"); }
+        if (i == 24) { return Tr.T("ach.24.name", "硬核玩家"); }
+        if (i == 25) { return Tr.T("ach.25.name", "激光狂人"); }
+        if (i == 26) { return Tr.T("ach.26.name", "生生不息"); }
+        return "";
+    }
+
+    public static string AchDesc(int i) {
+        if (i == 0) { return Tr.T("ach.0.desc", "打碎第 1 块砖"); }
+        if (i == 1) { return Tr.T("ach.1.desc", "累计打碎 500 块砖"); }
+        if (i == 2) { return Tr.T("ach.2.desc", "累计打碎 3000 块砖"); }
+        if (i == 3) { return Tr.T("ach.3.desc", "一次打出 20 连击"); }
+        if (i == 4) { return Tr.T("ach.4.desc", "一次打出 60 连击"); }
+        if (i == 5) { return Tr.T("ach.5.desc", "累计通关 10 次"); }
+        if (i == 6) { return Tr.T("ach.6.desc", "累计通关 40 次"); }
+        if (i == 7) { return Tr.T("ach.7.desc", "10 个关卡拿满三星"); }
+        if (i == 8) { return Tr.T("ach.8.desc", "收集全部 120 颗星"); }
+        if (i == 9) { return Tr.T("ach.9.desc", "击败 1 次首领"); }
+        if (i == 10) { return Tr.T("ach.10.desc", "累计击败 6 次首领"); }
+        if (i == 11) { return Tr.T("ach.11.desc", "一条命不丢击败首领"); }
+        if (i == 12) { return Tr.T("ach.12.desc", "无尽模式到达第 10 层"); }
+        if (i == 13) { return Tr.T("ach.13.desc", "无尽模式到达第 25 层"); }
+        if (i == 14) { return Tr.T("ach.14.desc", "完成 3 次每日挑战"); }
+        if (i == 15) { return Tr.T("ach.15.desc", "累计选择 30 次强化"); }
+        if (i == 16) { return Tr.T("ach.16.desc", "累计接住 100 个胶囊"); }
+        if (i == 17) { return Tr.T("ach.17.desc", "引爆 100 块爆破砖"); }
+        if (i == 18) { return Tr.T("ach.18.desc", "穿越传送门 50 次"); }
+        if (i == 19) { return Tr.T("ach.19.desc", "精准回击 100 次"); }
+        if (i == 20) { return Tr.T("ach.20.desc", "打碎 20 块钥匙砖"); }
+        if (i == 21) { return Tr.T("ach.21.desc", "揭开 50 块隐形砖"); }
+        if (i == 22) { return Tr.T("ach.22.desc", "零失误通关 15 次"); }
+        if (i == 23) { return Tr.T("ach.23.desc", "一轮闯关拿到 30000 分"); }
+        if (i == 24) { return Tr.T("ach.24.desc", "硬核难度通关 5 次"); }
+        if (i == 25) { return Tr.T("ach.25.desc", "发射 500 道激光"); }
+        if (i == 26) { return Tr.T("ach.26.desc", "打碎 60 块再生砖"); }
+        return "";
+    }
+
+    public static string ThemeName(int i) {
+        if (i == 0) { return Tr.T("theme.0.name", "霓虹"); }
+        if (i == 1) { return Tr.T("theme.1.name", "深海"); }
+        if (i == 2) { return Tr.T("theme.2.name", "熔岩"); }
+        if (i == 3) { return Tr.T("theme.3.name", "极光"); }
+        if (i == 4) { return Tr.T("theme.4.name", "黑金"); }
+        return "";
+    }
+
+    public static string PerkName(int i) {
+        if (i == 0) { return Tr.T("perk.0.name", "宽板"); }
+        if (i == 1) { return Tr.T("perk.1.name", "双发"); }
+        if (i == 2) { return Tr.T("perk.2.name", "重击"); }
+        if (i == 3) { return Tr.T("perk.3.name", "磁吸"); }
+        if (i == 4) { return Tr.T("perk.4.name", "续命"); }
+        if (i == 5) { return Tr.T("perk.5.name", "激光启动"); }
+        if (i == 6) { return Tr.T("perk.6.name", "连击护符"); }
+        if (i == 7) { return Tr.T("perk.7.name", "幸运星"); }
+        if (i == 8) { return Tr.T("perk.8.name", "底线护盾"); }
+        if (i == 9) { return Tr.T("perk.9.name", "烈焰开场"); }
+        if (i == 10) { return Tr.T("perk.10.name", "稳速"); }
+        if (i == 11) { return Tr.T("perk.11.name", "金手指"); }
+        return "";
+    }
+
+    public static string PerkDesc(int i) {
+        if (i == 0) { return Tr.T("perk.0.desc", "挡板永久加宽 18"); }
+        if (i == 1) { return Tr.T("perk.1.desc", "发球时额外射出 1 颗球"); }
+        if (i == 2) { return Tr.T("perk.2.desc", "球的伤害 +1"); }
+        if (i == 3) { return Tr.T("perk.3.desc", "胶囊自动飞向挡板"); }
+        if (i == 4) { return Tr.T("perk.4.desc", "立刻 +1 生命"); }
+        if (i == 5) { return Tr.T("perk.5.desc", "每关开局自带 6 秒激光"); }
+        if (i == 6) { return Tr.T("perk.6.desc", "普通接球只损失一半连击"); }
+        if (i == 7) { return Tr.T("perk.7.desc", "胶囊掉率 +50%，坏胶囊更少"); }
+        if (i == 8) { return Tr.T("perk.8.desc", "每关可挡住 1 次漏球"); }
+        if (i == 9) { return Tr.T("perk.9.desc", "每关开局自带 5 秒烈焰"); }
+        if (i == 10) { return Tr.T("perk.10.desc", "球速 -8%"); }
+        if (i == 11) { return Tr.T("perk.11.desc", "得分 +20%"); }
+        return "";
+    }
+
+    public static string PerkGlyph(int i) {
+        if (i == 0) { return Tr.T("perk.0.glyph", "宽"); }
+        if (i == 1) { return Tr.T("perk.1.glyph", "双"); }
+        if (i == 2) { return Tr.T("perk.2.glyph", "重"); }
+        if (i == 3) { return Tr.T("perk.3.glyph", "磁"); }
+        if (i == 4) { return Tr.T("perk.4.glyph", "命"); }
+        if (i == 5) { return Tr.T("perk.5.glyph", "光"); }
+        if (i == 6) { return Tr.T("perk.6.glyph", "链"); }
+        if (i == 7) { return Tr.T("perk.7.glyph", "幸"); }
+        if (i == 8) { return Tr.T("perk.8.glyph", "盾"); }
+        if (i == 9) { return Tr.T("perk.9.glyph", "焰"); }
+        if (i == 10) { return Tr.T("perk.10.glyph", "稳"); }
+        if (i == 11) { return Tr.T("perk.11.glyph", "金"); }
+        return "";
+    }
+
+    public static string CapGlyph(int i) {
+        if (i == 0) { return Tr.T("cap.0.glyph", "宽"); }
+        if (i == 1) { return Tr.T("cap.1.glyph", "分"); }
+        if (i == 2) { return Tr.T("cap.2.glyph", "慢"); }
+        if (i == 3) { return Tr.T("cap.3.glyph", "光"); }
+        if (i == 4) { return Tr.T("cap.4.glyph", "粘"); }
+        if (i == 5) { return Tr.T("cap.5.glyph", "火"); }
+        if (i == 6) { return Tr.T("cap.6.glyph", "命"); }
+        if (i == 7) { return Tr.T("cap.7.glyph", "缩"); }
+        return "";
+    }
+
+    public static string CapName(int i) {
+        if (i == 0) { return Tr.T("cap.0.name", "加宽"); }
+        if (i == 1) { return Tr.T("cap.1.name", "分裂"); }
+        if (i == 2) { return Tr.T("cap.2.name", "缓速"); }
+        if (i == 3) { return Tr.T("cap.3.name", "激光"); }
+        if (i == 4) { return Tr.T("cap.4.name", "黏附"); }
+        if (i == 5) { return Tr.T("cap.5.name", "烈焰"); }
+        if (i == 6) { return Tr.T("cap.6.name", "生命"); }
+        if (i == 7) { return Tr.T("cap.7.name", "缩短"); }
+        return "";
+    }
+}

@@ -1,0 +1,347 @@
+ach.0.desc	Разбейте первый кирпич
+ach.0.name	Первая трещина
+ach.1.desc	Разбейте 500 кирпичей
+ach.1.name	Кирпичелом
+ach.10.desc	Победите боссов 6 раз
+ach.10.name	Охотник на боссов
+ach.11.desc	Победите босса, не потеряв ни одной жизни
+ach.11.name	Чистая победа
+ach.12.desc	Доберитесь до 10-го этажа в «Бесконечности»
+ach.12.name	Погружение
+ach.13.desc	Доберитесь до 25-го этажа в «Бесконечности»
+ach.13.name	Странник бездны
+ach.14.desc	Пройдите 3 испытания дня
+ach.14.name	Каждый день
+ach.15.desc	Выберите 30 усилений
+ach.15.name	Архитектор сборок
+ach.16.desc	Поймайте 100 капсул
+ach.16.name	Коллекционер капсул
+ach.17.desc	Взорвите 100 взрывных кирпичей
+ach.17.name	Подрывник
+ach.18.desc	Пройдите через порталы 50 раз
+ach.18.name	Путешественник
+ach.19.desc	Сделайте 100 идеальных отбиваний
+ach.19.name	Снайпер
+ach.2.desc	Разбейте 3000 кирпичей
+ach.2.name	Бригада сноса
+ach.20.desc	Разбейте 20 ключ-кирпичей
+ach.20.name	Медвежатник
+ach.21.desc	Раскройте 50 скрытых кирпичей
+ach.21.name	Ясновидец
+ach.22.desc	Пройдите 15 уровней без промахов
+ach.22.name	Без промахов
+ach.23.desc	Наберите 30 000 очков за одно прохождение
+ach.23.name	Рекордсмен
+ach.24.desc	Пройдите 5 уровней на «Хардкоре»
+ach.24.name	Хардкорщик
+ach.25.desc	Выпустите 500 лазерных лучей
+ach.25.name	Лазерный маньяк
+ach.26.desc	Разбейте 60 регенерирующих кирпичей
+ach.26.name	Вечное цветение
+ach.3.desc	Комбо ×20 за раз
+ach.3.name	Новичок комбо
+ach.4.desc	Комбо ×60 за раз
+ach.4.name	Мастер комбо
+ach.5.desc	Пройдите 10 уровней
+ach.5.name	Первопроходец
+ach.6.desc	Пройдите 40 уровней
+ach.6.name	Покоритель
+ach.7.desc	Получите 3 звезды на 10 уровнях
+ach.7.name	Перфекционист
+ach.8.desc	Соберите все 120 звёзд
+ach.8.name	Звёздная коллекция
+ach.9.desc	Победите босса
+ach.9.name	Страж повержен
+ach.toast	Достижение · {0}
+ach.unlocked_n	Открыто {0} / {1}
+boss.1.name	Призма-страж
+boss.2.name	Зеркальная королева
+boss.3.name	Расплавленный колосс
+boss.4.name	Сердце призмы
+cap.0.glyph	Ш
+cap.0.name	Шире
+cap.1.glyph	×3
+cap.1.name	Мультишар
+cap.2.glyph	М
+cap.2.name	Медленно
+cap.3.glyph	Л
+cap.3.name	Лазер
+cap.4.glyph	Л+
+cap.4.name	Липучка
+cap.5.glyph	О
+cap.5.name	Огненный шар
+cap.6.glyph	+1
+cap.6.name	Жизнь
+cap.7.glyph	У
+cap.7.name	Уже
+common.back	Назад
+common.menu	В меню
+diff.0	Лёгкий
+diff.0.desc	5 жизней · медленный мяч · мягкие боссы
+diff.1	Обычный
+diff.1.desc	3 жизни · задуманный баланс
+diff.2	Хардкор
+diff.2.desc	2 жизни · быстрый мяч · очки ×1,5
+gen.0.name	Эхо
+gen.1.name	Осколок света
+gen.10.name	Зеркальная бездна
+gen.11.name	Светлячок
+gen.2.name	Звёздная пыль
+gen.3.name	Подводное течение
+gen.4.name	Преломление
+gen.5.name	Импульс
+gen.6.name	Призрачная призма
+gen.7.name	Угли
+gen.8.name	Сияние
+gen.9.name	Пустота
+gen.boss	Босс глубин · {0}
+gen.title	{0} · {1}
+hud.best	Рекорд
+hud.boss_hp	Здоровье босса
+hud.cap_guide	Капсулы
+hud.catch_caps	Ловите падающие капсулы
+hud.combo	Комбо
+hud.daily_n	День · этаж {0}
+hud.effects	Активные эффекты
+hud.expand_n	{0} ×{1}
+hud.floor_n	Этаж {0}
+hud.help1	Мышь / ←→ — движение
+hud.help2	Клик / пробел: подача · отбив · лазер
+hud.help3	Esc — пауза · M — звук
+hud.level_n	Уровень {0}
+hud.level_named	Уровень {0} · {1}
+hud.lives	Жизни
+hud.no_perks	Усилений пока нет
+hud.pause_btn	Пауза  P
+hud.perk_after	После уровня — выбор 1 из 3
+hud.pulse_help	Идеальный отбив: нажмите кнопку мыши или пробел за миг до касания ракетки — следующий кирпич разлетится с одного удара.
+hud.remaining	Осталось
+hud.run_perks	Усиления забега
+hud.score	Очки
+hud.shield_n	Страховка ×{0}
+hud.stunned	Ракетка оглушена!
+hud.today_best	Лучшее за день
+hud.tut_lives	Обучение · без лимита
+intro.boss_suffix	{0} · Бой с боссом
+intro.daily_n	Испытание дня · этаж {0}
+intro.endless_n	Бесконечность · этаж {0}
+lang.ok	Готово
+lang.sub	Язык можно сменить в любой момент в «Настройках»
+lang.title	Выберите язык
+level.0.name	Первый свет
+level.0.tip	Разбейте все цветные кирпичи, чтобы пройти уровень
+level.1.name	Грани
+level.1.tip	Золотые кирпичи всегда роняют капсулу
+level.10.name	Тени
+level.10.tip	Новый кирпич: скрытый — первый удар лишь проявляет его
+level.11.name	Возрождение
+level.11.tip	Новый кирпич: регенерирующий — восстанавливается через 10 с, если остались другие
+level.12.name	Кротовина
+level.12.tip	Новое: порталы — мяч входит в один и выходит из другого
+level.13.name	Конвейер
+level.13.tip	Новое: ряды-конвейеры постоянно движутся по кругу
+level.14.name	Минное поле
+level.15.name	Звёздные врата
+level.16.name	Течение
+level.17.name	Тайная дверь
+level.18.name	Горнило
+level.19.name	Зеркальная королева
+level.19.tip	Бой с боссом: королева призывает кирпичи-стражи
+level.2.name	Две башни
+level.20.name	Цепи
+level.20.tip	Новый кирпич: ключ — разбейте все ключи, чтобы открыть замки
+level.21.name	Фаза
+level.21.tip	Новый кирпич: фазовый — неуязвим, пока светится щит
+level.22.name	Двойной поток
+level.23.name	Лестница
+level.24.name	Хранилище
+level.25.name	Водоворот
+level.26.name	Лабиринт
+level.27.name	Призма
+level.28.name	Приливы
+level.29.name	Расплавленный колосс
+level.29.tip	Бой с боссом: колосс стреляет веером в три стороны
+level.3.name	Фитиль
+level.3.tip	Новый кирпич: взрывной — разносит всё вокруг
+level.30.name	Близнецы
+level.31.name	Казна
+level.32.name	Ключевая матрица
+level.33.name	Маятник
+level.34.name	Звёздное море
+level.35.name	Разлом
+level.36.name	Туманные залы
+level.37.name	Канун финала
+level.38.name	Прорыв
+level.39.name	Сердце призмы
+level.39.tip	Финальный босс: три фазы, выложитесь полностью
+level.4.name	Стальная решётка
+level.4.tip	Сталь не разбить — обходите её
+level.5.name	Дрейф
+level.5.tip	Ряды со стрелками качаются влево и вправо
+level.6.name	Улей
+level.7.name	Крепость
+level.7.tip	Пробейтесь через брешь внизу
+level.8.name	Пульс
+level.9.name	Призма-страж
+level.9.tip	Бой с боссом: разбейте ядро и уворачивайтесь от красных снарядов
+menu.ach	Достижения
+menu.ach_n	Достижения {0} / {1}
+menu.continue	Продолжить · уровень {0}
+menu.daily	Испытание дня
+menu.daily_best_n	Лучшее за день: {0}
+menu.daily_none	Сегодня ещё не играли
+menu.daily_note1	Одни уровни и усиления для всех
+menu.daily_note2	Обычный режим · одна попытка
+menu.endless	Бесконечность
+menu.endless_note	Босс каждые 5 этажей · усиления копятся
+menu.endless_rec	Рекорд «Бесконечности»
+menu.help	Мышь / ←→ движение · клик / пробел подача и идеальный отбив · P пауза · M звук · Esc назад
+menu.high_n	Рекорд {0}
+menu.quit	Выход
+menu.restart	С первого уровня
+menu.select	Выбор уровня
+menu.settings	Настройки
+menu.start	Играть
+menu.subtitle	PRISM  BREAKER  ·  НЕОНОВЫЙ АРКАНОИД
+menu.themes	Темы
+menu.today	Испытание дня
+menu.untried	Ещё не пробовали
+over.new_high	Новый рекорд!
+over.retry	Ещё раз
+over.title	Энергия иссякла
+over.total	Итого {0}
+over.where_floor	Пали на этаже {0}
+over.where_level	Остановились: уровень {0} · {1}
+over.why_edge	Последний мяч соскользнул с края ракетки
+over.why_left	Последний мяч прошёл слева от ракетки
+over.why_right	Последний мяч прошёл справа от ракетки
+over.why_stun	Снаряд босса оглушил ракетку, и мяч ушёл
+over.with_deepest	{0} · Глубже всего: этаж {1}
+pause.restart_level	Заново уровень
+pause.restart_run	Заново забег
+pause.resume	Продолжить
+pause.sound_off	Звук: выкл
+pause.sound_on	Звук: вкл
+pause.title	Пауза
+pause.where	{0} · {1}
+perk.0.desc	Ракетка навсегда шире на 18
+perk.0.glyph	Ш
+perk.0.name	Широкая ракетка
+perk.1.desc	При подаче вылетает ещё один мяч
+perk.1.glyph	×2
+perk.1.name	Двойная подача
+perk.10.desc	Скорость мяча −8%
+perk.10.glyph	С
+perk.10.name	Спокойный темп
+perk.11.desc	Очки +20%
+perk.11.glyph	$
+perk.11.name	Золотое касание
+perk.2.desc	Урон мяча +1
+perk.2.glyph	Т
+perk.2.name	Тяжёлый удар
+perk.3.desc	Капсулы сами летят к ракетке
+perk.3.glyph	М
+perk.3.name	Магнит
+perk.4.desc	Сразу +1 жизнь
+perk.4.glyph	+1
+perk.4.name	Второе дыхание
+perk.5.desc	Каждый уровень начинается с 6 с лазера
+perk.5.glyph	Л
+perk.5.name	Лазерный старт
+perk.6.desc	Обычный отбив сбрасывает лишь половину комбо
+perk.6.glyph	К
+perk.6.name	Талисман комбо
+perk.7.desc	Капсул на 50% больше, плохих меньше
+perk.7.glyph	★
+perk.7.name	Счастливая звезда
+perk.8.desc	Спасает один упущенный мяч за уровень
+perk.8.glyph	С
+perk.8.name	Страховка
+perk.9.desc	Каждый уровень начинается с 5 с огня
+perk.9.glyph	О
+perk.9.name	Огненный старт
+perk.level	Ур. {0} → {1}
+perk.new	Новое усиление
+perk.sub	Усиления копятся до 3 уровней и действуют весь забег · клавиши 1 / 2 / 3
+perk.title	Выберите усиление
+play.assist	Помощь прицела
+play.boss_down	{0} повержен!
+play.boss_phase	{0}  ·  Фаза {1}
+play.combo	Комбо ×{0}
+play.phase	Фаза {0}!
+play.pulse	Идеально!
+play.shield	Спасено!
+play.stunned	Оглушение!
+play.unlocked	Замки сняты!
+result.all_clear	Всё пройдено!
+result.all_themes	Все темы открыты · Звёзды {0} / 120
+result.boss_clear	Босс повержен!
+result.clear	Уровень пройден
+result.floor_clear	Этаж {0} пройден
+result.misses	Промахов: {0}
+result.next	Далее: {0}
+result.next_boss	Далее: {0} (босс)
+result.next_floor	Далее: этаж {0}
+result.next_floor_boss	Дальше — босс!
+result.next_theme	Звёзды {0} / 120 · ещё {1} до темы «{2}»
+result.no_miss	Без промахов
+result.perks_kept	Усиления действуют до конца забега
+result.pick	Выбрать усиление →
+result.replay	Переиграть
+result.scores	Уровень {0}   ·   Итого {1}
+result.stats	{0}  ·  Лучшее комбо {1}  ·  Время {2} с
+result.with_record	{0}  ·  Новый рекорд!
+select.boss	БОСС
+select.stars	Звёзды {0} / {1} · босс каждые 10 уровней
+settings.controls	Управление
+settings.diff	Сложность
+settings.display	Язык и экран
+settings.full_off	Полный экран: выкл (F11)
+settings.full_on	Полный экран: вкл (F11)
+settings.key1	Мышь / ← → / A D  двигать ракетку
+settings.key2	Клик / пробел / ↑  подача · идеальный отбив · лазер
+settings.key3	P / Esc  пауза    M  звук    1 2 3  выбор усиления
+settings.lang_btn	Язык: {0}
+settings.music	Музыка
+settings.reset	Сбросить
+settings.reset_confirm	Нажмите ещё раз
+settings.reset_note	Стирает прогресс, звёзды, достижения и рекорды
+settings.reset_warn	Весь прогресс, звёзды и достижения пропадут!
+settings.save	Сохранение
+settings.save_note	Файл ~/.zan-prism/profile.txt · автосохранение после каждого уровня
+settings.sfx	Звуки
+settings.tut	Обучение
+settings.tut_replay	Пройти обучение
+theme.0.name	Неон
+theme.1.name	Глубины
+theme.2.name	Лава
+theme.3.name	Сияние
+theme.4.name	Чёрное золото
+theme.need	Нужно звёзд: {0}
+theme.sub	Новые палитры открываются за звёзды кампании · у вас {0}
+theme.use	Выбрать
+theme.using	Выбрано
+tip.0	Совет: нажмите за миг до приземления мяча — идеальный отбив разобьёт следующий кирпич с одного удара
+tip.1	Совет: угол отскока зависит от точки касания — бейте краем ракетки, чтобы целиться в углы
+tip.2	Совет: сначала ловите «{0}» и «{1}», избегайте серой «{2}»
+tip.3	Совет: усиления «{0}» и «{1}» делают забег куда надёжнее
+tip.4	Совет: скрытый кирпич сначала лишь проявляется; регенерирующие лучше выбить разом
+tip.boss	Совет: красные снаряды оглушают ракетку на секунду — уходите в сторону заранее
+tip.hard	Совет: «Хардкор» слишком тяжёл? Включите «Обычный» или «Лёгкий» в «Настройках»
+title	Prism Breaker
+toast.perk	Получено усиление: {0}
+toast.reset	Сохранение сброшено
+toast.tut_done	Обучение пройдено · вперёд!
+tut.0.body	Двигайте мышь или жмите ← →, чтобы перемещать ракетку
+tut.0.title	Двигайте ракетку
+tut.1.body	Белая линия прицела качается туда-сюда — нажмите кнопку мыши или пробел, чтобы подать мяч
+tut.1.title	Подача
+tut.2.body	Отбивайте мяч ракеткой. Нажмите за миг до касания — это идеальный отбив: следующий кирпич разлетится с одного удара
+tut.2.title	Отбив и идеальный отбив
+tut.3.body	Из кирпичей падают капсулы — ловите их ради бонусов. Серая «{0}» — плохая
+tut.3.title	Капсулы
+tut.4.body	Разбейте все цветные кирпичи, сталь не разбить. После уровня выберите 1 усиление из 3
+tut.4.title	Цель
+tut.go	Начать
+tut.head	Обучение {0} / 5 · {1}
+tut.skip	Пропустить

@@ -12,7 +12,18 @@ public class BkLevel {
     public string[] rows;
     public int boss;
     public string tip;
+    public int idx = -1;      // 战役关序号（0 起）；-1 为生成关
+    public int gen = -1;      // 生成关名字序号；-2 为深层首领
+    public int stage;
     public BkLevel(string n, string[] r, int b, string t) { this.name = n; this.rows = r; this.boss = b; this.tip = t; }
+    // 当前语言下的关卡名与提示（name/tip 字段是中文源文本，仅作数据）
+    public string Title() {
+        if (this.idx >= 0) { return BkTr.LevelName(this.idx); }
+        if (this.gen == -2) { return Tr.F("gen.boss", "深层首领 · {0}", Convert.ToString(this.stage)); }
+        if (this.gen >= 0) { return Tr.F("gen.title", "{0} · {1}", BkTr.GenName(this.gen), Convert.ToString(this.stage)); }
+        return this.name;
+    }
+    public string Tip() { return this.idx >= 0 ? BkTr.LevelTip(this.idx) : ""; }
 }
 
 public class BkLevels {
@@ -61,6 +72,7 @@ public class BkLevels {
         L.Add(new BkLevel("终局前夜", new string[] { "LLLLLL$LLLLLL", "L33333333333L", "L3XXXXXXXXX3L", "LLLLLLLLLLLLL", "S2S2SK2KS2S2S", "<1.1.1.1.1.1.1", "2222222222222" }, 0, ""));
         L.Add(new BkLevel("破壁", new string[] { "#############", "3333333333333", "3X3333$3333X3", "2222222222222", "#2#2#2#2#2#2#", ">..11111111...", "2222222222222", "1111111111111" }, 0, ""));
         L.Add(new BkLevel("终焉棱心", new string[] { ".............", ".............", ".............", ".............", ".............", ".............", ".............", "S?S?S?S?S?S?S", "R.R.R.R.R.R.R", "#...#...#...#" }, 4, "最终首领：三阶段全力以赴"));
+        for (int i = 0; i < L.Count; i = i + 1) { L[i].idx = i; }
         BkLevels.cache = L;
         return L;
     }
@@ -83,11 +95,14 @@ public class BkLevels {
     // 无尽模式：按种子与层数生成左右对称的关卡；每 5 层一个首领
     public static BkLevel Gen(int seed, int stage) {
         KRng r = new KRng(seed * 7919 + stage * 104729 + 13);
-        string nm = genNames[r.Range(genNames.Length)] + " · " + Convert.ToString(stage);
+        int gi = r.Range(genNames.Length);
+        string nm = genNames[gi] + " · " + Convert.ToString(stage);
         if (stage % 5 == 0) {
             int tier = Math.Min(4, 1 + stage / 10);
             string[] cover = new string[] { ".............", ".............", ".............", ".............", ".............", ".............", ".............", BkLevels.GenRow(r, stage, false), BkLevels.GenRow(r, stage, false) };
-            return new BkLevel("深层首领 · " + Convert.ToString(stage), cover, tier, "");
+            BkLevel bl = new BkLevel("深层首领 · " + Convert.ToString(stage), cover, tier, "");
+            bl.gen = -2; bl.stage = stage;
+            return bl;
         }
         int rows = Math.Min(9, 5 + stage / 4 + r.Range(2));
         string[] rs = new string[rows];
@@ -99,7 +114,9 @@ public class BkLevels {
             if (portal && i == 1) { row = "O" + row.Substring(1, 11) + "O"; }
             rs[i] = (conv ? "<" : (sway ? ">" : "")) + row;
         }
-        return new BkLevel(nm, rs, 0, "");
+        BkLevel gl = new BkLevel(nm, rs, 0, "");
+        gl.gen = gi; gl.stage = stage;
+        return gl;
     }
 
     static string GenRow(KRng r, int stage, bool sparse) {

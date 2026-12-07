@@ -5,8 +5,8 @@ using Game.Foundation.Gui;
 using Kit;
 
 public class BkApp : IGuiHostLoop {
-    const int SMenu = 0; const int SSelect = 1; const int SPlay = 2; const int SAch = 3; const int STheme = 4; const int SSettings = 5;
-    const string Version = "v3.0";
+    const int SMenu = 0; const int SSelect = 1; const int SPlay = 2; const int SAch = 3; const int STheme = 4; const int SSettings = 5; const int SLang = 6;
+    const string Version = "v4.0";
     int screen;
     double time;
     double screenT;
@@ -58,6 +58,9 @@ public class BkApp : IGuiHostLoop {
     public void Start(GuiHost h) {
         this.host = h;
         if (Environment.GetEnvironmentVariable("KIT_GPU") != "1") { Canvas.SetBackend(0); }
+        LangData.Register();
+        Tr.Init("zan-prism");
+        KitWin.Init(h, "zan-prism");
         this.fx = new Kit.Fx();
         this.play = new BkPlay(this.fx);
         this.levels = BkLevels.All();
@@ -79,6 +82,7 @@ public class BkApp : IGuiHostLoop {
         this.dailySeed = BkMeta.Today();
         this.dailyBest = this.store.GetInt("daily" + Convert.ToString(this.dailySeed), 0);
         if (this.noSave) { this.store = new Store("zan-prism", "tour-scratch"); }
+        if (Tr.NeedsPick() && !this.noSave) { this.Go(SLang); }
     }
 
     void LoadSave() {
@@ -135,7 +139,7 @@ public class BkApp : IGuiHostLoop {
         this.runLevel = -1; this.runScore = 0; this.runLives = 3; this.runPerks = "";
         BkMeta.Reset();
         this.Save();
-        this.Toast("存档已重置");
+        this.Toast(Tr.T("toast.reset", "存档已重置"));
     }
 
     int TotalStars() { int n = 0; for (int i = 0; i < this.levelCount; i = i + 1) { n = n + this.stars[i]; } return n; }
@@ -227,7 +231,7 @@ public class BkApp : IGuiHostLoop {
         this.tutDone = true;
         this.play.lives = this.play.StartLives();
         this.Save();
-        this.Toast("教学完成 · 正式开始！");
+        this.Toast(Tr.T("toast.tut_done", "教学完成 · 正式开始！"));
     }
 
     // 过关/失败时记录
@@ -282,7 +286,7 @@ public class BkApp : IGuiHostLoop {
         if (id == 4) { p.lives = Math.Min(7, p.lives + 1); }
         BkMeta.Add(BkMeta.SPerks, 1);
         this.perkPick = false;
-        this.Toast("获得强化：" + BkMeta.perkName[id]);
+        this.Toast(Tr.F("toast.perk", "获得强化：{0}", BkTr.PerkName(id)));
         this.NextLevel();
     }
     void NextLevel() {
@@ -302,6 +306,7 @@ public class BkApp : IGuiHostLoop {
 
     // ---------------- 输入 ----------------
     public void Event(GuiHost h, int kind, int code) {
+        if (KitWin.Key(kind, code)) { return; }
         if (kind == 2 && code == 0) {
             this.mouseDown = true;
             if (this.screen == SPlay && !this.paused && !this.perkPick && this.play.phase == 0 && this.tutStep != 4 && this.InField(this.mx, this.my) && !this.OverSkip()) { this.play.Action(); }
@@ -320,6 +325,7 @@ public class BkApp : IGuiHostLoop {
             if (code == 80 && this.screen == SPlay && this.play.phase == 0 && !this.perkPick) { this.paused = !this.paused; BkSfx.Click(); }
             if (code == 27) {
                 if (this.screen == SMenu) { if (h != null) { h.RequestStop(); } }
+                else if (this.screen == SLang) { this.Go(SMenu); }
                 else if (this.screen == SSettings) { this.Save(); this.Go(this.settingsBack); }
                 else if (this.screen != SPlay) { this.Go(SMenu); }
                 else if (this.perkPick) { }
@@ -339,6 +345,7 @@ public class BkApp : IGuiHostLoop {
 
     public void Update(GuiHost h, int dms) {
         double dt = Math.Min(0.05, Math.Max(0.001, dms / 1000.0));
+        KitWin.Update();
         this.mx = G.MouseX(h.MouseX()); this.my = G.MouseY(h.MouseY());
         if (this.lastMx >= 0 && Math.Abs(this.mx - this.lastMx) > 0.5) { this.mouseMode = true; }
         this.lastMx = this.mx;
@@ -418,6 +425,7 @@ public class BkApp : IGuiHostLoop {
         else if (this.screen == SAch) { this.DrawAch(); }
         else if (this.screen == STheme) { this.DrawThemes(); }
         else if (this.screen == SSettings) { this.DrawSettings(); }
+        else if (this.screen == SLang) { this.DrawLang(); }
         else {
             this.play.Draw();
             this.DrawHud();
@@ -439,7 +447,7 @@ public class BkApp : IGuiHostLoop {
     }
 
     bool Btn(double x, double y, double w, double h, string label, int col, bool enabled, double fs) {
-        if (Ui.Button(x, y, w, h, label, col, enabled, fs)) { BkSfx.Click(); return true; }
+        if (Ui.Button(x, y, w, h, label, col, enabled, Tr.Fit(label, w - 16, fs, 10))) { BkSfx.Click(); return true; }
         return false;
     }
     void Toast(string s) { this.toast = s; this.toastT = 2.4; }
@@ -461,8 +469,10 @@ public class BkApp : IGuiHostLoop {
         G.RGrad(x, y, w, h, 14, 0xF8332A10, 0xF8181206);
         G.RStroke(x, y, w, h, 14, BkArt.Gold, 2);
         BkArt.Star(x + 34, y + 32, 18, BkArt.Gold);
-        G.TextL(x + 64, y + 22, "成就解锁 · " + BkMeta.achName[i], 0xFFFFE9A8, 18, true);
-        G.TextL(x + 64, y + 46, BkMeta.achDesc[i], 0xFFCFC0A0, 13, false);
+        string at = Tr.F("ach.toast", "成就解锁 · {0}", BkTr.AchName(i));
+        G.TextL(x + 64, y + 22, at, 0xFFFFE9A8, Tr.Fit(at, w - 80, 18, 11), true);
+        string ad = BkTr.AchDesc(i);
+        G.TextL(x + 64, y + 46, ad, 0xFFCFC0A0, Tr.Fit(ad, w - 80, 13, 9), false);
     }
 
     // ---------------- 菜单 ----------------
@@ -473,8 +483,9 @@ public class BkApp : IGuiHostLoop {
             BkArt.Prism(px, py, 18 + (i % 3) * 8, this.time * (0.3 + i * 0.07) + i, BkArt.Hue(i), 0.6);
         }
         double bob = Math.Sin(this.time * 1.6) * 4;
-        BkArt.NeonText(640, 112 + bob, "棱镜破壁", 100, BkArt.Violet, this.time);
-        G.TextC(640, 190, "PRISM  BREAKER  ·  霓虹打砖块", 0xFFB8C2F0, 18, true);
+        BkArt.NeonText(640, 112 + bob, Tr.T("title", "棱镜破壁"), 100, BkArt.Violet, this.time);
+        string subT = Tr.T("menu.subtitle", "PRISM  BREAKER  ·  霓虹打砖块");
+        G.TextC(640, 190, subT, 0xFFB8C2F0, Tr.Fit(subT, 700, 18, 12), true);
         for (int i = 0; i < 9; i = i + 1) {
             double yy = 222 + Math.Sin(this.time * 3 + i * 0.7) * 3;
             BkArt.Brick(640 - 4.5 * 60 + i * 60 + 2, yy, 56, 24, i == 4 ? 3 : (i == 2 || i == 6 ? 2 : 0), 1, 1, i, 0, this.time);
@@ -482,52 +493,61 @@ public class BkApp : IGuiHostLoop {
         double bx = 510; double bw = 260;
         double y = 272;
         if (this.runLevel >= 1) {
-            if (this.Btn(bx, y, bw, 54, "继续闯关 · 第 " + Convert.ToString(this.runLevel + 1) + " 关", 0xFFB0307A, true, 20)) { this.ContinueCampaign(); return; }
+            if (this.Btn(bx, y, bw, 54, Tr.F("menu.continue", "继续闯关 · 第 {0} 关", Convert.ToString(this.runLevel + 1)), 0xFFB0307A, true, 20)) { this.ContinueCampaign(); return; }
         } else {
-            if (this.Btn(bx, y, bw, 54, this.unlocked > 1 ? "从第一关开始" : "开始游戏", 0xFFB0307A, true, 21)) { this.StartCampaign(0); return; }
+            if (this.Btn(bx, y, bw, 54, this.unlocked > 1 ? Tr.T("menu.restart", "从第一关开始") : Tr.T("menu.start", "开始游戏"), 0xFFB0307A, true, 21)) { this.StartCampaign(0); return; }
         }
         y = y + 64;
-        if (this.Btn(bx, y, bw, 50, "选择关卡", 0xFF3550C8, true, 19)) { this.Go(SSelect); return; }
+        if (this.Btn(bx, y, bw, 50, Tr.T("menu.select", "选择关卡"), 0xFF3550C8, true, 19)) { this.Go(SSelect); return; }
         y = y + 60;
-        if (this.Btn(bx, y, bw, 50, "无尽模式", 0xFF4A3D8A, true, 19)) { this.StartEndless(false); return; }
+        if (this.Btn(bx, y, bw, 50, Tr.T("menu.endless", "无尽模式"), 0xFF4A3D8A, true, 19)) { this.StartEndless(false); return; }
         y = y + 60;
-        if (this.Btn(bx, y, bw, 50, "每日挑战", 0xFF8A4A1E, true, 19)) { this.StartEndless(true); return; }
+        if (this.Btn(bx, y, bw, 50, Tr.T("menu.daily", "每日挑战"), 0xFF8A4A1E, true, 19)) { this.StartEndless(true); return; }
         y = y + 64;
-        string[] sm = new string[] { "成就", "主题", "设置", "退出" };
+        string[] sm = new string[] { Tr.T("menu.ach", "成就"), Tr.T("menu.themes", "主题"), Tr.T("menu.settings", "设置"), Tr.T("menu.quit", "退出") };
         for (int i = 0; i < 4; i = i + 1) {
-            if (this.Btn(bx - 70 + i * 100, y, 92, 42, sm[i], 0xFF2E2A55, true, 15)) {
+            if (this.Btn(396 + i * 124, y, 116, 42, sm[i], 0xFF2E2A55, true, 15)) {
                 if (i == 0) { this.Go(SAch); } else if (i == 1) { this.Go(STheme); } else if (i == 2) { this.settingsBack = SMenu; this.Go(SSettings); } else if (this.host != null) { this.host.RequestStop(); }
                 return;
             }
         }
         // 左右信息卡
         this.Panel(70, 300, 300, 200);
-        G.TextC(220, 332, "无尽纪录", BkArt.Cyan, 18, true);
-        G.TextC(220, 382, this.endlessBest > 0 ? "第 " + Convert.ToString(this.endlessBest) + " 层" : "尚未挑战", 0xFFFFFFFF, 30, true);
-        G.TextC(220, 424, "最高分 " + Convert.ToString(this.endlessHigh), 0xFF9AA4D8, 15, false);
-        G.TextC(220, 462, "每 5 层一个首领 · 层层强化", 0xFF6C72A6, 13, false);
+        this.TC(220, 332, Tr.T("menu.endless_rec", "无尽纪录"), BkArt.Cyan, 18, true, 270);
+        this.TC(220, 382, this.endlessBest > 0 ? Tr.F("hud.floor_n", "第 {0} 层", Convert.ToString(this.endlessBest)) : Tr.T("menu.untried", "尚未挑战"), 0xFFFFFFFF, 30, true, 270);
+        this.TC(220, 424, Tr.F("menu.high_n", "最高分 {0}", Convert.ToString(this.endlessHigh)), 0xFF9AA4D8, 15, false, 270);
+        this.TC(220, 462, Tr.T("menu.endless_note", "每 5 层一个首领 · 层层强化"), 0xFF6C72A6, 13, false, 270);
         this.Panel(910, 300, 300, 200);
-        G.TextC(1060, 332, "今日挑战", 0xFFFFB86A, 18, true);
+        this.TC(1060, 332, Tr.T("menu.today", "今日挑战"), 0xFFFFB86A, 18, true, 270);
         G.TextC(1060, 370, BkMeta.DateText(this.dailySeed), 0xFFFFFFFF, 22, true);
-        G.TextC(1060, 410, this.dailyBest > 0 ? "今日最佳 " + Convert.ToString(this.dailyBest) : "今天还没挑战", this.dailyBest > 0 ? BkArt.Gold : 0xFF9AA4D8, 16, true);
-        G.TextC(1060, 446, "全球同一套关卡与强化", 0xFF6C72A6, 13, false);
-        G.TextC(1060, 468, "标准难度 · 一局定胜负", 0xFF6C72A6, 13, false);
+        this.TC(1060, 410, this.dailyBest > 0 ? Tr.F("menu.daily_best_n", "今日最佳 {0}", Convert.ToString(this.dailyBest)) : Tr.T("menu.daily_none", "今天还没挑战"), this.dailyBest > 0 ? BkArt.Gold : 0xFF9AA4D8, 16, true, 270);
+        this.TC(1060, 446, Tr.T("menu.daily_note1", "全球同一套关卡与强化"), 0xFF6C72A6, 13, false, 270);
+        this.TC(1060, 468, Tr.T("menu.daily_note2", "标准难度 · 一局定胜负"), 0xFF6C72A6, 13, false, 270);
         // 战绩条
         Ui.Inset(400, 624, 480, 40, 20, 0x60000000);
         BkArt.Star(428, 643, 10, 0xFFFFC21F);
         G.TextL(444, 644, Convert.ToString(this.TotalStars()) + " / " + Convert.ToString(this.levelCount * 3), 0xFFFFE9A8, 15, true);
-        G.TextC(640, 644, "成就 " + Convert.ToString(BkMeta.AchUnlocked()) + " / " + Convert.ToString(BkMeta.AchCount()), 0xFFCFD8FF, 15, true);
-        G.TextR(860, 644, "最高分 " + Convert.ToString(this.high), 0xFFCFD8FF, 15, true);
-        G.TextC(640, 692, "鼠标 / ←→ 移动 · 点击 / 空格 发球与精准回击 · P 暂停 · M 静音 · Esc 返回", 0x909AA4D8, 13, false);
+        this.TC(630, 644, Tr.F("menu.ach_n", "成就 {0} / {1}", Convert.ToString(BkMeta.AchUnlocked()), Convert.ToString(BkMeta.AchCount())), 0xFFCFD8FF, 15, true, 150);
+        string hs = Tr.F("menu.high_n", "最高分 {0}", Convert.ToString(this.high));
+        G.TextR(860, 644, hs, 0xFFCFD8FF, Tr.Fit(hs, 150, 15, 10), true);
+        this.TC(640, 692, Tr.T("menu.help", "鼠标 / ←→ 移动 · 点击 / 空格 发球与精准回击 · P 暂停 · M 静音 · Esc 返回"), 0x909AA4D8, 13, false, 1180);
         G.TextR(1262, 704, Version, 0x606C72A6, 12, false);
     }
 
-    string DiffName(int d) { string[] n = new string[] { "休闲", "标准", "硬核" }; return n[d]; }
+    string DiffName(int d) {
+        if (d == 0) { return Tr.T("diff.0", "休闲"); }
+        if (d == 2) { return Tr.T("diff.2", "硬核"); }
+        return Tr.T("diff.1", "标准");
+    }
+    // 居中文字：超宽自动缩字号
+    void TC(double cx, double cy, string s, int col, double size, bool bold, double maxW) { G.TextC(cx, cy, s, col, Tr.Fit(s, maxW, size, size * 0.6), bold); }
+    void TL(double x, double cy, string s, int col, double size, bool bold, double maxW) { G.TextL(x, cy, s, col, Tr.Fit(s, maxW, size, size * 0.6), bold); }
+    void TR(double rx, double cy, string s, int col, double size, bool bold, double maxW) { G.TextR(rx, cy, s, col, Tr.Fit(s, maxW, size, size * 0.6), bold); }
 
     void DrawSelect() {
-        BkArt.NeonText(640, 52, "选择关卡", 46, BkArt.Cyan, this.time);
-        G.TextC(640, 96, "已获得 " + Convert.ToString(this.TotalStars()) + " / " + Convert.ToString(this.levelCount * 3) + " 颗星 · 每 10 关一位首领", 0xFFB8C2F0, 15, false);
-        G.TextR(1010, 40, "难度", 0xFF9AA4D8, 14, false);
+        BkArt.NeonTextW(640, 52, Tr.T("menu.select", "选择关卡"), 46, BkArt.Cyan, this.time, 640);
+        this.TC(640, 96, Tr.F("select.stars", "已获得 {0} / {1} 颗星 · 每 10 关一位首领", Convert.ToString(this.TotalStars()), Convert.ToString(this.levelCount * 3)), 0xFFB8C2F0, 15, false, 700);
+        this.TR(1016, 40, Tr.T("settings.diff", "难度"), 0xFF9AA4D8, 14, false, 70);
         for (int d = 0; d < 3; d = d + 1) {
             if (this.Btn(1024 + d * 78, 22, 70, 36, this.DiffName(d), d == this.diff ? 0xFFB0307A : 0xFF2E2A55, true, 14)) { this.diff = d; this.Save(); }
         }
@@ -545,25 +565,25 @@ public class BkApp : IGuiHostLoop {
             if (open) {
                 G.RGrad(x, y - lift, tw, th, 12, G.Lerp(0xFF221A4A, col, hov ? 0.35 : 0.18), 0xFF120C2A);
                 G.RStroke(x, y - lift, tw, th, 12, G.A(col, hov ? 1.0 : 0.6), hov ? 2.5 : 1.5);
-                G.TextL(x + 12, y + 22 - lift, Convert.ToString(i + 1), G.Lerp(col, 0xFFFFFFFF, 0.3), 22, true);
-                G.TextR(x + tw - 10, y + 23 - lift, this.levels[i].name, 0xFFEAF2FF, 14, true);
-                for (int s = 0; s < 3; s = s + 1) { BkArt.RateStar(x + 22 + s * 24, y + 56 - lift, 9, s < this.stars[i]); }
-                if (boss) { G.RRect(x + tw - 44, y + 46 - lift, 36, 20, 10, 0xFFB0204A); G.TextC(x + tw - 26, y + 56 - lift, "首领", 0xFFFFFFFF, 11, true); }
+                G.TextL(x + 12, y + 20 - lift, Convert.ToString(i + 1), G.Lerp(col, 0xFFFFFFFF, 0.3), 22, true);
+                this.TL(x + 12, y + 46 - lift, this.levels[i].Title(), 0xFFEAF2FF, 14, true, tw - 22);
+                for (int s = 0; s < 3; s = s + 1) { BkArt.RateStar(x + 22 + s * 22, y + 72 - lift, 8, s < this.stars[i]); }
+                if (boss) { string bt = Tr.T("select.boss", "首领"); double bw2 = Math.Min(70, Math.Max(36, G.Measure(bt, 11) + 12)); G.RRect(x + tw - 8 - bw2, y + 10 - lift, bw2, 20, 10, 0xFFB0204A); G.TextC(x + tw - 8 - bw2 / 2, y + 20 - lift, bt, 0xFFFFFFFF, Tr.Fit(bt, bw2 - 6, 11, 8), true); }
                 if (this.best[i] > 0) { G.TextR(x + tw - 10, y + 80 - lift, Convert.ToString(this.best[i]), 0xFF9AA4D8, 11, false); }
                 if (hov && Ui.clicked) { Ui.clicked = false; BkSfx.Click(); this.StartCampaign(i); return; }
             } else {
                 G.RRect(x, y, tw, th, 12, 0xFF100C22);
                 G.RStroke(x, y, tw, th, 12, boss ? 0xFF4A2040 : 0xFF2A2550, 1.5);
                 BkArt.Lock(x + tw / 2, y + th / 2 - 6, 20, 0xFF3A3466);
-                G.TextC(x + tw / 2, y + th - 12, "第 " + Convert.ToString(i + 1) + " 关", 0xFF4A4478, 12, false);
+                this.TC(x + tw / 2, y + th - 12, Tr.F("hud.level_n", "第 {0} 关", Convert.ToString(i + 1)), 0xFF4A4478, 12, false, tw - 12);
             }
         }
-        if (this.Btn(540, 660, 200, 44, "返回", 0xFF2E2A55, true, 17)) { this.Go(SMenu); }
+        if (this.Btn(540, 660, 200, 44, Tr.T("common.back", "返回"), 0xFF2E2A55, true, 17)) { this.Go(SMenu); }
     }
 
     void DrawAch() {
-        BkArt.NeonText(640, 46, "成就", 42, BkArt.Gold, this.time);
-        G.TextC(640, 86, "已解锁 " + Convert.ToString(BkMeta.AchUnlocked()) + " / " + Convert.ToString(BkMeta.AchCount()), 0xFFB8C2F0, 15, false);
+        BkArt.NeonTextW(640, 46, Tr.T("menu.ach", "成就"), 42, BkArt.Gold, this.time, 640);
+        this.TC(640, 86, Tr.F("ach.unlocked_n", "已解锁 {0} / {1}", Convert.ToString(BkMeta.AchUnlocked()), Convert.ToString(BkMeta.AchCount())), 0xFFB8C2F0, 15, false, 600);
         double cw = 398; double ch = 56; double gap = 8;
         double x0 = 640 - (3 * cw + 2 * gap) / 2;
         for (int i = 0; i < BkMeta.AchCount(); i = i + 1) {
@@ -573,21 +593,21 @@ public class BkApp : IGuiHostLoop {
             G.RGrad(x, y, cw, ch, 10, done ? 0xF0382C10 : 0xF01A1440, done ? 0xF01C1606 : 0xF00C0822);
             G.RStroke(x, y, cw, ch, 10, done ? G.A(BkArt.Gold, 0.9) : 0x605A50A0, 1.3);
             if (done) { BkArt.Star(x + 26, y + ch / 2, 13, BkArt.Gold); } else { BkArt.Star(x + 26, y + ch / 2, 13, 0xFF2E2A55); }
-            G.TextL(x + 50, y + 18, BkMeta.achName[i], done ? 0xFFFFE9A8 : 0xFFEAF2FF, 16, true);
-            G.TextL(x + 50, y + 38, BkMeta.achDesc[i], 0xFF9AA4D8, 12, false);
+            this.TL(x + 50, y + 18, BkTr.AchName(i), done ? 0xFFFFE9A8 : 0xFFEAF2FF, 16, true, cw - 170);
+            this.TL(x + 50, y + 38, BkTr.AchDesc(i), 0xFF9AA4D8, 12, false, cw - 170);
             double pr = BkMeta.AchProgress(i);
             G.RRect(x + cw - 110, y + 33, 96, 6, 3, 0x50000000);
             G.RRect(x + cw - 110, y + 33, 96 * pr, 6, 3, done ? BkArt.Gold : BkArt.Cyan);
             int v = Math.Min(BkMeta.stats[BkMeta.achStat[i]], BkMeta.achGoal[i]);
             G.TextR(x + cw - 14, y + 18, Convert.ToString(v) + "/" + Convert.ToString(BkMeta.achGoal[i]), done ? BkArt.Gold : 0xFF8C92C8, 12, true);
         }
-        if (this.Btn(540, 668, 200, 42, "返回", 0xFF2E2A55, true, 17)) { this.Go(SMenu); }
+        if (this.Btn(540, 668, 200, 42, Tr.T("common.back", "返回"), 0xFF2E2A55, true, 17)) { this.Go(SMenu); }
     }
 
     void DrawThemes() {
-        BkArt.NeonText(640, 56, "主题", 46, BkArt.Magenta, this.time);
+        BkArt.NeonTextW(640, 56, Tr.T("menu.themes", "主题"), 46, BkArt.Magenta, this.time, 640);
         int ts = this.TotalStars();
-        G.TextC(640, 100, "用战役星星解锁新配色 · 当前 " + Convert.ToString(ts) + " 颗星", 0xFFB8C2F0, 15, false);
+        this.TC(640, 100, Tr.F("theme.sub", "用战役星星解锁新配色 · 当前 {0} 颗星", Convert.ToString(ts)), 0xFFB8C2F0, 15, false, 900);
         int keep = BkArt.theme;
         double cw = 220; double gap = 16;
         double x0 = 640 - (5 * cw + 4 * gap) / 2;
@@ -610,24 +630,24 @@ public class BkApp : IGuiHostLoop {
             BkArt.Paddle(x + cw / 2, y + 262, 80, 12, 0, 0, this.time);
             BkArt.SetTheme(keep);
             G.RStroke(x, y, cw, 420, 16, sel ? 0xFFFFFFFF : (hov ? G.A(BkArt.Cyan, 0.9) : 0x605A50A0), sel ? 3 : 1.5);
-            G.TextC(x + cw / 2, y + 326, BkMeta.themeName[t], 0xFFFFFFFF, 22, true);
+            this.TC(x + cw / 2, y + 326, BkTr.ThemeName(t), 0xFFFFFFFF, 22, true, cw - 24);
             for (int i = 0; i < 3; i = i + 1) { G.Circle(x + cw / 2 - 24 + i * 24, y + 358, 8, BkArt.ThemeSwatch(t, i)); }
             if (!open) {
                 G.RRect(x, y, cw, 420, 16, 0xA0080616);
                 BkArt.Lock(x + cw / 2, y + 160, 34, 0xFF6C66A0);
-                G.TextC(x + cw / 2, y + 396, "需要 " + Convert.ToString(BkMeta.themeStars[t]) + " 颗星", 0xFFFFC94D, 15, true);
+                this.TC(x + cw / 2, y + 396, Tr.F("theme.need", "需要 {0} 颗星", Convert.ToString(BkMeta.themeStars[t])), 0xFFFFC94D, 15, true, cw - 20);
             } else {
-                G.TextC(x + cw / 2, y + 396, sel ? "使用中" : "点击使用", sel ? BkArt.Gold : 0xFF9AA4D8, 15, true);
+                this.TC(x + cw / 2, y + 396, sel ? Tr.T("theme.using", "使用中") : Tr.T("theme.use", "点击使用"), sel ? BkArt.Gold : 0xFF9AA4D8, 15, true, cw - 20);
                 if (hov && Ui.clicked) { Ui.clicked = false; this.themeSel = t; BkArt.SetTheme(t); BkSfx.Power(); this.Save(); }
             }
         }
-        if (this.Btn(540, 640, 200, 46, "返回", 0xFF2E2A55, true, 17)) { this.Go(SMenu); }
+        if (this.Btn(540, 640, 200, 46, Tr.T("common.back", "返回"), 0xFF2E2A55, true, 17)) { this.Go(SMenu); }
     }
 
     // 滑条：按住拖动
     int Slider(double x, double y, double w, string label, int val) {
-        G.TextL(x, y, label, 0xFFEAF2FF, 17, true);
-        double tx = x + 130; double tw = w - 200;
+        this.TL(x, y, label, 0xFFEAF2FF, 17, true, 150);
+        double tx = x + 160; double tw = w - 230;
         G.RRect(tx, y - 5, tw, 10, 5, 0x60000000);
         G.RRect(tx, y - 5, tw * val / 100.0, 10, 5, BkArt.Cyan);
         double kx = tx + tw * val / 100.0;
@@ -645,33 +665,51 @@ public class BkApp : IGuiHostLoop {
     }
 
     void DrawSettings() {
-        BkArt.NeonText(640, 56, "设置", 46, BkArt.Cyan, this.time);
+        BkArt.NeonTextW(640, 56, Tr.T("menu.settings", "设置"), 46, BkArt.Cyan, this.time, 640);
         double x = 300; double w = 680;
         this.Panel(x, 100, w, 540);
-        int m = this.Slider(x + 50, 150, w - 100, "音乐音量", this.musicPct);
+        double lw = 150;
+        int m = this.Slider(x + 40, 140, w - 80, Tr.T("settings.music", "音乐音量"), this.musicPct);
         if (m != this.musicPct) { this.musicPct = m; BkSfx.SetMusic(m / 100.0); }
-        int s = this.Slider(x + 50, 200, w - 100, "音效音量", this.sfxPct);
+        int s = this.Slider(x + 40, 186, w - 80, Tr.T("settings.sfx", "音效音量"), this.sfxPct);
         if (s != this.sfxPct) { this.sfxPct = s; BkSfx.sfxVol = s / 100.0; if ((int)(this.time * 6) % 2 == 0) { BkSfx.Paddle(); } }
         if (!this.mouseDown && (m != this.store.GetInt("music", -1) || s != this.store.GetInt("sfx", -1))) { this.Save(); }
-        G.TextL(x + 50, 256, "难度", 0xFFEAF2FF, 17, true);
-        string[] dd = new string[] { "5 条命 · 球速慢 · 首领温和", "3 条命 · 标准手感", "2 条命 · 球速快 · 得分 ×1.5" };
+        this.TL(x + 40, 236, Tr.T("settings.diff", "难度"), 0xFFEAF2FF, 17, true, lw);
         for (int d = 0; d < 3; d = d + 1) {
-            if (this.Btn(x + 180 + d * 120, 236, 110, 40, this.DiffName(d), d == this.diff ? 0xFFB0307A : 0xFF2E2A55, true, 16)) { this.diff = d; this.Save(); }
+            if (this.Btn(x + 200 + d * 140, 216, 130, 40, this.DiffName(d), d == this.diff ? 0xFFB0307A : 0xFF2E2A55, true, 16)) { this.diff = d; this.Save(); }
         }
-        G.TextL(x + 180, 294, dd[this.diff], 0xFF9AA4D8, 13, false);
-        G.TextL(x + 50, 336, "教学", 0xFFEAF2FF, 17, true);
-        if (this.Btn(x + 180, 316, 200, 40, "重玩新手教学", 0xFF3550C8, true, 15)) { this.tutDone = false; this.settingsBack = SMenu; this.StartCampaign(0); return; }
-        G.TextL(x + 50, 392, "操作", 0xFFEAF2FF, 17, true);
-        string[] keys = new string[] { "鼠标 / ← → / A D  移动挡板", "左键 / 空格 / ↑  发球 · 精准回击 · 发射激光", "P / Esc  暂停     M  静音     1 2 3  选择强化", "窗口可自由缩放，画面按比例适配（宿主暂不提供全屏切换）" };
-        for (int i = 0; i < 4; i = i + 1) { G.TextL(x + 180, 392 + i * 26, keys[i], 0xFFB8C2F0, 14, false); }
-        G.TextL(x + 50, 520, "存档", 0xFFEAF2FF, 17, true);
+        string[] dd = new string[] { Tr.T("diff.0.desc", "5 条命 · 球速慢 · 首领温和"), Tr.T("diff.1.desc", "3 条命 · 标准手感"), Tr.T("diff.2.desc", "2 条命 · 球速快 · 得分 ×1.5") };
+        this.TL(x + 200, 272, dd[this.diff], 0xFF9AA4D8, 13, false, 420);
+        this.TL(x + 40, 320, Tr.T("settings.display", "语言与显示"), 0xFFEAF2FF, 17, true, lw);
+        if (this.Btn(x + 200, 300, 200, 40, Tr.F("settings.lang_btn", "语言：{0}", Tr.Name(Tr.Code())), 0xFF3550C8, true, 15)) { this.langBack = SSettings; this.Go(SLang); return; }
+        bool full = KitWin.IsFull();
+        if (this.Btn(x + 410, 300, 230, 40, full ? Tr.T("settings.full_on", "全屏：开（F11）") : Tr.T("settings.full_off", "全屏：关（F11）"), full ? 0xFFB0307A : 0xFF2E2A55, true, 15)) { KitWin.Toggle(); }
+        this.TL(x + 40, 372, Tr.T("settings.tut", "教学"), 0xFFEAF2FF, 17, true, lw);
+        if (this.Btn(x + 200, 352, 230, 40, Tr.T("settings.tut_replay", "重玩新手教学"), 0xFF3550C8, true, 15)) { this.tutDone = false; this.settingsBack = SMenu; this.StartCampaign(0); return; }
+        this.TL(x + 40, 424, Tr.T("settings.controls", "操作"), 0xFFEAF2FF, 17, true, lw);
+        string[] keys = new string[] { Tr.T("settings.key1", "鼠标 / ← → / A D  移动挡板"), Tr.T("settings.key2", "左键 / 空格 / ↑  发球 · 精准回击 · 发射激光"), Tr.T("settings.key3", "P / Esc  暂停     M  静音     1 2 3  选择强化") };
+        for (int i = 0; i < 3; i = i + 1) { this.TL(x + 200, 424 + i * 26, keys[i], 0xFFB8C2F0, 14, false, 440); }
+        this.TL(x + 40, 528, Tr.T("settings.save", "存档"), 0xFFEAF2FF, 17, true, lw);
         bool armed = this.resetArm > 0;
-        if (this.Btn(x + 180, 500, 200, 40, armed ? "再点一次确认清除" : "重置存档", armed ? 0xFFD0303A : 0xFF4A2A3A, true, 15)) {
+        if (this.Btn(x + 200, 508, 210, 40, armed ? Tr.T("settings.reset_confirm", "再点一次确认清除") : Tr.T("settings.reset", "重置存档"), armed ? 0xFFD0303A : 0xFF4A2A3A, true, 15)) {
             if (armed) { this.ResetSave(); this.resetArm = 0; } else { this.resetArm = 3; }
         }
-        G.TextL(x + 400, 520, armed ? "所有进度、星星与成就都会清空！" : "清空进度、星星、成就与纪录", armed ? 0xFFFF7A8A : 0xFF6C72A6, 13, false);
-        G.TextC(640, 606, "存档位置 ~/.zan-prism/profile.txt · 每关结束自动保存", 0xFF6C72A6, 13, false);
-        if (this.Btn(540, 656, 200, 44, "返回", 0xFF2E2A55, true, 17)) { this.Save(); this.Go(this.settingsBack); }
+        this.WrapFit(x + 424, 518, 220, 36, armed ? Tr.T("settings.reset_warn", "所有进度、星星与成就都会清空！") : Tr.T("settings.reset_note", "清空进度、星星、成就与纪录"), armed ? 0xFFFF7A8A : 0xFF6C72A6, 13, 17);
+        this.TC(640, 606, Tr.T("settings.save_note", "存档位置 ~/.zan-prism/profile.txt · 每关结束自动保存"), 0xFF6C72A6, 13, false, 640);
+        if (this.Btn(540, 656, 200, 44, Tr.T("common.back", "返回"), 0xFF2E2A55, true, 17)) { this.Save(); this.Go(this.settingsBack); }
+    }
+
+    // 语言选择：首次启动 / 设置页进入。点选立即生效。
+    int langBack = SMenu;
+    void DrawLang() {
+        BkArt.NeonTextW(640, 70, Tr.T("lang.title", "选择语言"), 44, BkArt.Cyan, this.time, 900);
+        this.TC(640, 118, Tr.T("lang.sub", "随时可以在「设置」里更改"), 0xFFB8C2F0, 16, false, 900);
+        this.Panel(200, 150, 880, 300);
+        if (Tr.Picker(230, 176, 820, 250)) { this.Toast(Tr.Name(Tr.Code())); }
+        if (this.Btn(520, 486, 240, 54, Tr.T("lang.ok", "确定"), 0xFFB0307A, true, 20)) {
+            Tr.Set(Tr.Code());
+            this.Go(this.langBack);
+        }
     }
 
     // ---------------- 对局 HUD ----------------
@@ -679,18 +717,20 @@ public class BkApp : IGuiHostLoop {
         BkPlay p = this.play;
         double x = 24; double w = 212;
         this.HudPanel(x, 44, w, 632);
-        G.TextC(x + w / 2, 78, "棱镜破壁", 0xFFFFFFFF, 24, true);
-        string sub = p.mode == 0 ? "第 " + Convert.ToString(p.levelIdx + 1) + " 关 · " + p.levelName : (p.mode == 2 ? "每日 · 第 " + Convert.ToString(p.stage) + " 层" : "无尽 · 第 " + Convert.ToString(p.stage) + " 层");
-        G.TextC(x + w / 2, 104, sub, BkArt.Cyan, 15, true);
-        G.RRect(x + w / 2 - 34, 118, 68, 20, 10, p.diff == 2 ? 0xFFB0204A : (p.diff == 0 ? 0xFF2E7A5A : 0xFF3A3470));
-        G.TextC(x + w / 2, 128, this.DiffName(p.diff), 0xFFFFFFFF, 12, true);
-        this.Stat(x + 20, 158, "分数", Convert.ToString((int)this.shownScore), 0xFFFFFFFF, 30);
+        this.TC(x + w / 2, 78, Tr.T("title", "棱镜破壁"), 0xFFFFFFFF, 24, true, w - 20);
+        string sub = p.mode == 0 ? Tr.F("hud.level_named", "第 {0} 关 · {1}", Convert.ToString(p.levelIdx + 1), p.LevelName()) : (p.mode == 2 ? Tr.F("hud.daily_n", "每日 · 第 {0} 层", Convert.ToString(p.stage)) : Tr.F("intro.endless_n", "无尽 · 第 {0} 层", Convert.ToString(p.stage)));
+        this.TC(x + w / 2, 104, sub, BkArt.Cyan, 15, true, w - 20);
+        string dn = this.DiffName(p.diff);
+        double dw = Math.Min(w - 40, Math.Max(68, G.Measure(dn, 12) + 20));
+        G.RRect(x + w / 2 - dw / 2, 118, dw, 20, 10, p.diff == 2 ? 0xFFB0204A : (p.diff == 0 ? 0xFF2E7A5A : 0xFF3A3470));
+        this.TC(x + w / 2, 128, dn, 0xFFFFFFFF, 12, true, dw - 8);
+        this.Stat(x + 20, 158, Tr.T("hud.score", "分数"), Convert.ToString((int)this.shownScore), 0xFFFFFFFF, 30);
         int bestRef = p.mode == 0 ? this.high : (p.mode == 1 ? this.endlessHigh : this.dailyBest);
-        this.Stat(x + 20, 232, p.mode == 2 ? "今日最佳" : "最高", Convert.ToString(Math.Max(bestRef, p.score)), 0xFFCFD8FF, 20);
-        G.TextL(x + 20, 294, "生命", BkArt.Dim, 14, false);
-        if (this.tutStep >= 0) { G.TextL(x + 20, 322, "教学中 · 无限", 0xFF9AE8FF, 15, true); }
+        this.Stat(x + 20, 232, p.mode == 2 ? Tr.T("hud.today_best", "今日最佳") : Tr.T("hud.best", "最高"), Convert.ToString(Math.Max(bestRef, p.score)), 0xFFCFD8FF, 20);
+        this.TL(x + 20, 294, Tr.T("hud.lives", "生命"), BkArt.Dim, 14, false, w - 40);
+        if (this.tutStep >= 0) { this.TL(x + 20, 322, Tr.T("hud.tut_lives", "教学中 · 无限"), 0xFF9AE8FF, 15, true, w - 40); }
         else { for (int i = 0; i < p.lives && i < 7; i = i + 1) { BkArt.Ball(x + 28 + i * 26, 322, 7, false, false, this.time); } }
-        G.TextL(x + 20, 362, "连击", BkArt.Dim, 14, false);
+        this.TL(x + 20, 362, Tr.T("hud.combo", "连击"), BkArt.Dim, 14, false, w - 40);
         double pop = 1 + p.multPop * 0.4;
         G.TextL(x + 20, 396, Convert.ToString(p.combo), 0xFFFFFFFF, 28, true);
         int mc = p.mult >= 4 ? 0xFFFF5A7A : (p.mult >= 2 ? 0xFFFFC94D : 0xFF9AA4D8);
@@ -700,19 +740,19 @@ public class BkApp : IGuiHostLoop {
         G.RRect(x + 20, 418, w - 40, 8, 4, 0x40000000);
         G.RRect(x + 20, 418, (w - 40) * fill, 8, 4, mc);
         if (p.boss != null) {
-            G.TextL(x + 20, 460, "首领体力", BkArt.Dim, 14, false);
+            this.TL(x + 20, 460, Tr.T("hud.boss_hp", "首领体力"), BkArt.Dim, 14, false, 100);
             G.TextR(x + w - 20, 460, Convert.ToString(p.boss.hp) + " / " + Convert.ToString(p.boss.maxHp), 0xFFFF8AA0, 16, true);
         } else {
-            G.TextL(x + 20, 460, "剩余砖块", BkArt.Dim, 14, false);
+            this.TL(x + 20, 460, Tr.T("hud.remaining", "剩余砖块"), BkArt.Dim, 14, false, 120);
             G.TextR(x + w - 20, 460, Convert.ToString(p.Remaining()), 0xFFFFFFFF, 18, true);
         }
-        if (p.shieldCharges > 0) { G.TextL(x + 20, 490, "底线护盾 ×" + Convert.ToString(p.shieldCharges), 0xFF9AE8FF, 14, true); }
-        G.TextWrap(x + 20, 520, w - 40, "精准回击：球落到挡板前一瞬点击或按空格，下一块砖一击必碎。", 0xFF8C92C8, 13, 19);
-        if (this.Btn(x + 20, 616, w - 40, 42, "暂停  P", 0xFF2E2A55, p.phase == 0 && this.tutStep < 0, 16)) { this.paused = true; }
+        if (p.shieldCharges > 0) { this.TL(x + 20, 490, Tr.F("hud.shield_n", "底线护盾 ×{0}", Convert.ToString(p.shieldCharges)), 0xFF9AE8FF, 14, true, w - 40); }
+        this.WrapFit(x + 20, 520, w - 40, 88, Tr.T("hud.pulse_help", "精准回击：球落到挡板前一瞬点击或按空格，下一块砖一击必碎。"), 0xFF8C92C8, 13, 19);
+        if (this.Btn(x + 20, 616, w - 40, 42, Tr.T("hud.pause_btn", "暂停  P"), 0xFF2E2A55, p.phase == 0 && this.tutStep < 0, 16)) { this.paused = true; }
 
         double rx = 1044;
         this.HudPanel(rx, 44, w, 632);
-        G.TextC(rx + w / 2, 76, "当前效果", 0xFFFFFFFF, 18, true);
+        this.TC(rx + w / 2, 76, Tr.T("hud.effects", "当前效果"), 0xFFFFFFFF, 18, true, w - 20);
         double yy = 100;
         int shown = 0;
         double[] tv = new double[] { p.slowT, p.laserT, p.catchT, p.fireT, p.shrinkT };
@@ -720,22 +760,22 @@ public class BkApp : IGuiHostLoop {
         int[] kinds = new int[] { 2, 3, 4, 5, 7 };
         if (p.expand > 0) {
             BkArt.Capsule(rx + 40, yy + 12, 0, 0);
-            G.TextL(rx + 72, yy + 12, "加宽 ×" + Convert.ToString(p.expand), 0xFFEAF2FF, 15, true);
+            this.TL(rx + 72, yy + 12, Tr.F("hud.expand_n", "{0} ×{1}", BkTr.CapName(0), Convert.ToString(p.expand)), 0xFFEAF2FF, 15, true, w - 86);
             yy = yy + 38; shown = shown + 1;
         }
         for (int i = 0; i < 5 && shown < 4; i = i + 1) {
             if (tv[i] <= 0) { continue; }
             BkArt.Capsule(rx + 40, yy + 12, kinds[i], 0);
-            G.TextL(rx + 72, yy + 6, BkArt.CapName(kinds[i]), 0xFFEAF2FF, 15, true);
+            this.TL(rx + 72, yy + 6, BkArt.CapName(kinds[i]), 0xFFEAF2FF, 15, true, w - 86);
             G.RRect(rx + 72, yy + 20, 116, 6, 3, 0x40000000);
             G.RRect(rx + 72, yy + 20, 116 * Math.Min(1, tv[i] / tm[i]), 6, 3, BkArt.CapColor(kinds[i]));
             yy = yy + 38; shown = shown + 1;
         }
-        if (p.stunT > 0) { G.TextC(rx + w / 2, 262, "挡板瘫痪中!", 0xFFFF7A8A, 15, true); }
-        if (shown == 0) { G.TextC(rx + w / 2, yy + 14, "接住掉落的胶囊", 0xFF5C6296, 14, false); }
+        if (p.stunT > 0) { this.TC(rx + w / 2, 262, Tr.T("hud.stunned", "挡板瘫痪中!"), 0xFFFF7A8A, 15, true, w - 20); }
+        if (shown == 0) { this.TC(rx + w / 2, yy + 14, Tr.T("hud.catch_caps", "接住掉落的胶囊"), 0xFF5C6296, 14, false, w - 20); }
         // 强化构筑
         G.Line(rx + 20, 284, rx + w - 20, 284, 0x30FFFFFF, 1);
-        G.TextC(rx + w / 2, 304, "本局强化", BkArt.Dim, 14, true);
+        this.TC(rx + w / 2, 304, Tr.T("hud.run_perks", "本局强化"), BkArt.Dim, 14, true, w - 20);
         int np = 0;
         for (int i = 0; i < BkMeta.NPerks; i = i + 1) {
             if (p.perk[i] <= 0) { continue; }
@@ -743,16 +783,16 @@ public class BkApp : IGuiHostLoop {
             BkArt.PerkIcon(px, py, 16, i, p.perk[i]);
             np = np + 1;
         }
-        if (np == 0) { G.TextC(rx + w / 2, 344, p.mode == 0 && p.levelIdx == 0 ? "过关后三选一" : "还没有强化", 0xFF5C6296, 13, false); }
+        if (np == 0) { this.TC(rx + w / 2, 344, p.mode == 0 && p.levelIdx == 0 ? Tr.T("hud.perk_after", "过关后三选一") : Tr.T("hud.no_perks", "还没有强化"), 0xFF5C6296, 13, false, w - 20); }
         G.Line(rx + 20, 500, rx + w - 20, 500, 0x30FFFFFF, 1);
-        G.TextC(rx + w / 2, 520, "胶囊图鉴", BkArt.Dim, 13, true);
+        this.TC(rx + w / 2, 520, Tr.T("hud.cap_guide", "胶囊图鉴"), BkArt.Dim, 13, true, w - 20);
         for (int k = 0; k < 8; k = k + 1) {
             double cx = rx + 44 + (k % 4) * 42; double cy = 548 + (k / 4) * 30;
             BkArt.Capsule(cx, cy, k, 0);
         }
-        G.TextC(rx + w / 2, 622, "鼠标 / ←→ 移动", 0xFF6C72A6, 12, false);
-        G.TextC(rx + w / 2, 642, "点击 / 空格 发球·回击·激光", 0xFF6C72A6, 12, false);
-        G.TextC(rx + w / 2, 662, "Esc 暂停 · M 静音", 0xFF6C72A6, 12, false);
+        this.TC(rx + w / 2, 622, Tr.T("hud.help1", "鼠标 / ←→ 移动"), 0xFF6C72A6, 12, false, w - 16);
+        this.TC(rx + w / 2, 642, Tr.T("hud.help2", "点击 / 空格 发球·回击·激光"), 0xFF6C72A6, 12, false, w - 16);
+        this.TC(rx + w / 2, 662, Tr.T("hud.help3", "Esc 暂停 · M 静音"), 0xFF6C72A6, 12, false, w - 16);
     }
 
     void HudPanel(double x, double y, double w, double h) {
@@ -762,8 +802,61 @@ public class BkApp : IGuiHostLoop {
         G.RStroke(x + 4, y + 4, w - 8, h - 8, 13, 0x20FFFFFF, 1);
     }
     void Stat(double x, double y, string label, string v, int col, double size) {
-        G.TextL(x, y, label, BkArt.Dim, 14, false);
+        this.TL(x, y, label, BkArt.Dim, 14, false, 172);
         G.TextL(x, y + size * 0.5 + 16, v, col, size, true);
+    }
+    // 段落：按语言断行，放不下就缩字号
+    void WrapFit(double x, double y, double maxW, double maxH, string s, int col, double size, double lineH) {
+        double sz = size; double lh = lineH;
+        while (sz > 9 && BkApp.WrapLines(s, maxW, sz).Count * lh > maxH) { sz = sz - 1; lh = lh * (sz / (sz + 1)); }
+        List<string> ls = BkApp.WrapLines(s, maxW, sz);
+        for (int i = 0; i < ls.Count; i = i + 1) { G.Text(x, y + i * lh, ls[i], col, sz, false); }
+    }
+    // 断行：泰文优先按空格断（词组间有空格），过长再按字；行首不能是泰文附加符号或中日韩收尾标点
+    static List<string> WrapLines(string s, double maxW, double size) {
+        List<string> ls;
+        if (Tr.Code() == "th") {
+            ls = new List<string>();
+            List<string> paras = s.Split('\n');
+            for (int p = 0; p < paras.Count; p = p + 1) {
+                List<string> words = paras[p].Split(' ');
+                string line = "";
+                for (int i = 0; i < words.Count; i = i + 1) {
+                    string w = words[i];
+                    string trial = line == "" ? w : line + " " + w;
+                    if (G.Measure(trial, size) <= maxW) { line = trial; continue; }
+                    if (line != "") { ls.Add(line); line = ""; }
+                    if (G.Measure(w, size) <= maxW) { line = w; continue; }
+                    List<string> parts = Tr.Wrap(w, maxW, size);
+                    for (int k = 0; k + 1 < parts.Count; k = k + 1) { ls.Add(parts[k]); }
+                    line = parts[parts.Count - 1];
+                }
+                ls.Add(line);
+            }
+        } else {
+            ls = Tr.Wrap(s, maxW, size);
+        }
+        for (int i = 1; i < ls.Count; i = i + 1) {
+            List<string> ch = Txt.Chars(ls[i]);
+            int n = 0;
+            while (n < ch.Count && BkApp.NoLineStart(ch[n])) { n = n + 1; }
+            if (n == 0 || n >= ch.Count) { continue; }
+            string head = ""; string rest = "";
+            for (int k = 0; k < ch.Count; k = k + 1) { if (k < n) { head = head + ch[k]; } else { rest = rest + ch[k]; } }
+            ls[i - 1] = ls[i - 1] + head;
+            ls[i] = rest;
+        }
+        return ls;
+    }
+    static bool NoLineStart(string c) {
+        if (c.Length > 0 && "、。，．！？）」』】〉》：；・ー…—!?,.:;)".IndexOf(c) >= 0) { return true; }
+        if (c.Length == 3) {
+            int b0 = (int)c[0] & 255; int b1 = (int)c[1] & 255; int b2 = (int)c[2] & 255;
+            // 泰文附加符号 U+0E31、U+0E34–0E3A、U+0E47–0E4E（UTF-8：E0 B8 B1 / E0 B8 B4–BA / E0 B9 87–8E）
+            if (b0 == 0xE0 && b1 == 0xB8 && (b2 == 0xB1 || (b2 >= 0xB4 && b2 <= 0xBA))) { return true; }
+            if (b0 == 0xE0 && b1 == 0xB9 && b2 >= 0x87 && b2 <= 0x8E) { return true; }
+        }
+        return false;
     }
 
     void ResultPanel(double h, out double x, out double y) {
@@ -779,8 +872,8 @@ public class BkApp : IGuiHostLoop {
     string ProgressLine() {
         int nt = this.NextTheme();
         int ts = this.TotalStars();
-        if (nt < 0) { return "全部主题已解锁 · 星星 " + Convert.ToString(ts) + " / 120"; }
-        return "星星 " + Convert.ToString(ts) + " / 120 · 再得 " + Convert.ToString(BkMeta.themeStars[nt] - ts) + " 颗解锁「" + BkMeta.themeName[nt] + "」主题";
+        if (nt < 0) { return Tr.F("result.all_themes", "全部主题已解锁 · 星星 {0} / 120", Convert.ToString(ts)); }
+        return Tr.F("result.next_theme", "星星 {0} / 120 · 再得 {1} 颗解锁「{2}」主题", Convert.ToString(ts), Convert.ToString(BkMeta.themeStars[nt] - ts), BkTr.ThemeName(nt));
     }
 
     void DrawClear() {
@@ -790,7 +883,7 @@ public class BkApp : IGuiHostLoop {
         double x; double y;
         this.ResultPanel(380, out x, out y);
         bool all = p.lastLevel;
-        BkArt.NeonText(640, y + 50, all ? "全部通关！" : (p.boss != null ? "首领击破！" : "关卡完成"), 38, BkArt.Gold, this.time);
+        BkArt.NeonTextW(640, y + 50, all ? Tr.T("result.all_clear", "全部通关！") : (p.boss != null ? Tr.T("result.boss_clear", "首领击破！") : Tr.T("result.clear", "关卡完成")), 38, BkArt.Gold, this.time, 460);
         if (p.mode == 0) {
             for (int s = 0; s < 3; s = s + 1) {
                 double t = p.phaseT - 0.6 - s * 0.28;
@@ -800,23 +893,25 @@ public class BkApp : IGuiHostLoop {
                 if (on && s >= this.starsChimed) { this.starsChimed = s + 1; BkSfx.Star(); }
             }
         } else {
-            G.TextC(640, y + 112, "第 " + Convert.ToString(p.stage) + " 层 突破", 0xFFFFFFFF, 30, true);
+            this.TC(640, y + 112, Tr.F("result.floor_clear", "第 {0} 层 突破", Convert.ToString(p.stage)), 0xFFFFFFFF, 30, true, 460);
         }
-        G.TextC(640, y + 174, "本关得分 " + Convert.ToString(p.levelScore) + "   ·   总分 " + Convert.ToString(p.score), 0xFFEAF2FF, 18, true);
-        string why = p.livesLostLevel == 0 ? "零失误" : "失误 " + Convert.ToString(p.livesLostLevel) + " 次";
-        G.TextC(640, y + 202, why + "  ·  最佳连击 " + Convert.ToString(p.bestCombo) + "  ·  用时 " + Convert.ToString((int)p.levelTime) + " 秒" + (this.newBest ? "  ·  新纪录！" : ""), this.newBest ? BkArt.Gold : 0xFF9AA4D8, 14, false);
-        G.TextC(640, y + 232, p.mode == 0 ? this.ProgressLine() : "强化会一直保留到本局结束", 0xFFFFC94D, 14, true);
+        this.TC(640, y + 174, Tr.F("result.scores", "本关得分 {0}   ·   总分 {1}", Convert.ToString(p.levelScore), Convert.ToString(p.score)), 0xFFEAF2FF, 18, true, 460);
+        string why = p.livesLostLevel == 0 ? Tr.T("result.no_miss", "零失误") : Tr.F("result.misses", "失误 {0} 次", Convert.ToString(p.livesLostLevel));
+        string statLine = Tr.F("result.stats", "{0}  ·  最佳连击 {1}  ·  用时 {2} 秒", why, Convert.ToString(p.bestCombo), Convert.ToString((int)p.levelTime));
+        if (this.newBest) { statLine = Tr.F("result.with_record", "{0}  ·  新纪录！", statLine); }
+        this.TC(640, y + 202, statLine, this.newBest ? BkArt.Gold : 0xFF9AA4D8, 14, false, 460);
+        this.TC(640, y + 232, p.mode == 0 ? this.ProgressLine() : Tr.T("result.perks_kept", "强化会一直保留到本局结束"), 0xFFFFC94D, 14, true, 460);
         string nextTxt = "";
         if (p.mode == 0 && !all) {
             BkLevel nl = this.levels[p.levelIdx + 1];
-            nextTxt = "下一关：" + nl.name + (nl.boss > 0 ? "（首领战）" : "");
+            nextTxt = nl.boss > 0 ? Tr.F("result.next_boss", "下一关：{0}（首领战）", nl.Title()) : Tr.F("result.next", "下一关：{0}", nl.Title());
         } else if (p.mode != 0) {
-            nextTxt = (p.stage + 1) % 5 == 0 ? "下一层：首领出没！" : "下一层：第 " + Convert.ToString(p.stage + 1) + " 层";
+            nextTxt = (p.stage + 1) % 5 == 0 ? Tr.T("result.next_floor_boss", "下一层：首领出没！") : Tr.F("result.next_floor", "下一层：第 {0} 层", Convert.ToString(p.stage + 1));
         }
-        G.TextC(640, y + 260, nextTxt, 0xFFB8C2F0, 14, false);
+        this.TC(640, y + 260, nextTxt, 0xFFB8C2F0, 14, false, 460);
         if (p.phaseT < 1.0) { return; }
-        if (this.Btn(x + 36, y + 300, 190, 52, "返回菜单", 0xFF2E2A55, true, 18)) { this.Go(SMenu); return; }
-        if (this.Btn(x + 274, y + 300, 190, 52, all ? "重玩本关" : "选择强化 →", 0xFFB0307A, true, 19)) { this.ResultPrimary(); }
+        if (this.Btn(x + 36, y + 300, 190, 52, Tr.T("common.menu", "返回菜单"), 0xFF2E2A55, true, 18)) { this.Go(SMenu); return; }
+        if (this.Btn(x + 274, y + 300, 190, 52, all ? Tr.T("result.replay", "重玩本关") : Tr.T("result.pick", "选择强化 →"), 0xFFB0307A, true, 19)) { this.ResultPrimary(); }
     }
 
     void ResultPrimary() {
@@ -832,8 +927,8 @@ public class BkApp : IGuiHostLoop {
     void DrawPerks() {
         Ui.Dim(0.6);
         double t = this.perkT;
-        BkArt.NeonText(640, 120, "选择一项强化", 40, BkArt.Cyan, this.time);
-        G.TextC(640, 168, "强化可叠加 3 级，保留到本局结束 · 按 1 / 2 / 3 快速选择", 0xFFB8C2F0, 15, false);
+        BkArt.NeonText(640, 120, Tr.T("perk.title", "选择一项强化"), 40, BkArt.Cyan, this.time);
+        this.TC(640, 168, Tr.T("perk.sub", "强化可叠加 3 级，保留到本局结束 · 按 1 / 2 / 3 快速选择"), 0xFFB8C2F0, 15, false, 1000);
         for (int k = 0; k < 3; k = k + 1) {
             int id = this.perkOpts[k];
             double cw = 250; double ch = 320;
@@ -848,31 +943,31 @@ public class BkApp : IGuiHostLoop {
             G.RStroke(cx, cy - lift, cw, ch, 18, G.A(col, hov ? 1 : 0.6), hov ? 3 : 1.5);
             G.TextL(cx + 16, cy + 24 - lift, Convert.ToString(k + 1), 0x80FFFFFF, 16, true);
             BkArt.PerkIcon(cx + cw / 2, cy + 96 - lift, 40, id, 0);
-            G.TextC(cx + cw / 2, cy + 176 - lift, BkMeta.perkName[id], 0xFFFFFFFF, 24, true);
-            G.TextWrap(cx + 28, cy + 208 - lift, cw - 56, BkMeta.perkDesc[id], 0xFFB8C2F0, 15, 22);
+            this.TC(cx + cw / 2, cy + 176 - lift, BkTr.PerkName(id), 0xFFFFFFFF, 24, true, cw - 24);
+            this.WrapFit(cx + 24, cy + 208 - lift, cw - 48, 66, BkTr.PerkDesc(id), 0xFFB8C2F0, 15, 22);
             int lv = this.play.perk[id];
-            G.TextC(cx + cw / 2, cy + 286 - lift, lv > 0 ? "当前 " + Convert.ToString(lv) + " 级 → " + Convert.ToString(lv + 1) + " 级" : "新强化", lv > 0 ? 0xFFFFC94D : 0xFF8AF07A, 14, true);
+            this.TC(cx + cw / 2, cy + 286 - lift, lv > 0 ? Tr.F("perk.level", "当前 {0} 级 → {1} 级", Convert.ToString(lv), Convert.ToString(lv + 1)) : Tr.T("perk.new", "新强化"), lv > 0 ? 0xFFFFC94D : 0xFF8AF07A, 14, true, cw - 20);
             if (hov && Ui.clicked && t > 0.4) { Ui.clicked = false; BkSfx.Click(); this.PickPerk(k); return; }
         }
     }
 
     string LossReason() {
         BkPlay p = this.play;
-        if (p.lostWhileStunned) { return "被首领弹幕击中，挡板瘫痪时漏了球"; }
-        if (p.lastLossX < p.padX - p.padW / 2) { return "最后一球从挡板左侧漏下"; }
-        if (p.lastLossX > p.padX + p.padW / 2) { return "最后一球从挡板右侧漏下"; }
-        return "最后一球擦着挡板边缘漏下";
+        if (p.lostWhileStunned) { return Tr.T("over.why_stun", "被首领弹幕击中，挡板瘫痪时漏了球"); }
+        if (p.lastLossX < p.padX - p.padW / 2) { return Tr.T("over.why_left", "最后一球从挡板左侧漏下"); }
+        if (p.lastLossX > p.padX + p.padW / 2) { return Tr.T("over.why_right", "最后一球从挡板右侧漏下"); }
+        return Tr.T("over.why_edge", "最后一球擦着挡板边缘漏下");
     }
     string LossTip() {
         BkPlay p = this.play;
-        if (p.lostWhileStunned || p.boss != null) { return "提示：红色弹幕会让挡板瘫痪 1 秒，接球前先横移躲开"; }
-        if (p.diff == 2) { return "提示：硬核太难？在「设置」里切换到标准或休闲难度"; }
+        if (p.lostWhileStunned || p.boss != null) { return Tr.T("tip.boss", "提示：红色弹幕会让挡板瘫痪 1 秒，接球前先横移躲开"); }
+        if (p.diff == 2) { return Tr.T("tip.hard", "提示：硬核太难？在「设置」里切换到标准或休闲难度"); }
         string[] tips = new string[] {
-            "提示：球落到挡板前一瞬点击 = 精准回击，下一块砖一击必碎",
-            "提示：接球位置决定反弹角度，用挡板边缘把球打向角落",
-            "提示：优先接「命」「宽」胶囊，躲开灰色的「缩」",
-            "提示：选「底线护盾」「续命」强化能让闯关更稳",
-            "提示：隐形砖第一下只显形；再生砖要一口气清完" };
+            Tr.T("tip.0", "提示：球落到挡板前一瞬点击 = 精准回击，下一块砖一击必碎"),
+            Tr.T("tip.1", "提示：接球位置决定反弹角度，用挡板边缘把球打向角落"),
+            Tr.F("tip.2", "提示：优先接「{0}」「{1}」胶囊，躲开灰色的「{2}」", BkTr.CapName(6), BkTr.CapName(0), BkTr.CapName(7)),
+            Tr.F("tip.3", "提示：选「{0}」「{1}」强化能让闯关更稳", BkTr.PerkName(8), BkTr.PerkName(4)),
+            Tr.T("tip.4", "提示：隐形砖第一下只显形；再生砖要一口气清完") };
         return tips[(p.levelIdx + p.livesLostRun) % tips.Length];
     }
 
@@ -882,38 +977,38 @@ public class BkApp : IGuiHostLoop {
         Ui.Dim(Math.Min(0.6, (p.phaseT - 0.5) * 2));
         double x; double y;
         this.ResultPanel(390, out x, out y);
-        BkArt.NeonText(640, y + 52, "能量耗尽", 42, 0xFFFF4F7A, this.time);
-        string whereTxt = p.mode == 0 ? "停在 第 " + Convert.ToString(p.levelIdx + 1) + " 关 · " + p.levelName : "倒在 第 " + Convert.ToString(p.stage) + " 层";
-        G.TextC(640, y + 102, whereTxt, 0xFFB8C2F0, 17, false);
-        G.TextC(640, y + 132, this.LossReason(), 0xFFFF9AAA, 15, true);
-        G.TextC(640, y + 176, "总分 " + Convert.ToString(p.score), 0xFFFFFFFF, 28, true);
+        BkArt.NeonTextW(640, y + 52, Tr.T("over.title", "能量耗尽"), 42, 0xFFFF4F7A, this.time, 460);
+        string whereTxt = p.mode == 0 ? Tr.F("over.where_level", "停在 第 {0} 关 · {1}", Convert.ToString(p.levelIdx + 1), p.LevelName()) : Tr.F("over.where_floor", "倒在 第 {0} 层", Convert.ToString(p.stage));
+        this.TC(640, y + 102, whereTxt, 0xFFB8C2F0, 17, false, 460);
+        this.TC(640, y + 132, this.LossReason(), 0xFFFF9AAA, 15, true, 460);
+        this.TC(640, y + 176, Tr.F("over.total", "总分 {0}", Convert.ToString(p.score)), 0xFFFFFFFF, 28, true, 460);
         int bestRef = p.mode == 0 ? this.high : (p.mode == 1 ? this.endlessHigh : this.dailyBest);
         bool rec = p.score >= bestRef && p.score > 0;
-        string recTxt = rec ? "新的最高分！" : "最高分 " + Convert.ToString(bestRef);
-        if (p.mode == 1) { recTxt = recTxt + " · 最深 第 " + Convert.ToString(this.endlessBest) + " 层"; }
-        G.TextC(640, y + 210, recTxt, rec ? BkArt.Gold : 0xFF9AA4D8, 15, true);
-        G.TextWrap(x + 40, y + 236, 420, this.LossTip(), 0xFFFFC94D, 14, 20);
-        G.TextC(640, y + 296, p.mode == 0 ? this.ProgressLine() : "成就 " + Convert.ToString(BkMeta.AchUnlocked()) + " / " + Convert.ToString(BkMeta.AchCount()), 0xFF8C92C8, 13, false);
+        string recTxt = rec ? Tr.T("over.new_high", "新的最高分！") : Tr.F("menu.high_n", "最高分 {0}", Convert.ToString(bestRef));
+        if (p.mode == 1) { recTxt = Tr.F("over.with_deepest", "{0} · 最深 第 {1} 层", recTxt, Convert.ToString(this.endlessBest)); }
+        this.TC(640, y + 210, recTxt, rec ? BkArt.Gold : 0xFF9AA4D8, 15, true, 460);
+        this.WrapFit(x + 40, y + 236, 420, 44, this.LossTip(), 0xFFFFC94D, 14, 20);
+        this.TC(640, y + 296, p.mode == 0 ? this.ProgressLine() : Tr.F("menu.ach_n", "成就 {0} / {1}", Convert.ToString(BkMeta.AchUnlocked()), Convert.ToString(BkMeta.AchCount())), 0xFF8C92C8, 13, false, 460);
         if (p.phaseT < 1.2) { return; }
-        if (this.Btn(x + 36, y + 318, 190, 52, "返回菜单", 0xFF2E2A55, true, 18)) { this.Go(SMenu); return; }
-        if (this.Btn(x + 274, y + 318, 190, 52, "重新挑战", 0xFFB0307A, true, 19)) { this.ResultPrimary(); }
+        if (this.Btn(x + 36, y + 318, 190, 52, Tr.T("common.menu", "返回菜单"), 0xFF2E2A55, true, 18)) { this.Go(SMenu); return; }
+        if (this.Btn(x + 274, y + 318, 190, 52, Tr.T("over.retry", "重新挑战"), 0xFFB0307A, true, 19)) { this.ResultPrimary(); }
     }
 
     void DrawPause() {
         Ui.Dim(0.55);
         double w = 400; double h = 360; double x = 640 - w / 2; double y = 180;
         this.Panel(x, y, w, h);
-        BkArt.NeonText(640, y + 50, "暂停", 40, BkArt.Cyan, this.time);
+        BkArt.NeonTextW(640, y + 50, Tr.T("pause.title", "暂停"), 40, BkArt.Cyan, this.time, 360);
         BkPlay p = this.play;
-        G.TextC(640, y + 92, (p.mode == 0 ? "第 " + Convert.ToString(p.levelIdx + 1) + " 关 · " + p.levelName : "第 " + Convert.ToString(p.stage) + " 层") + " · " + this.DiffName(p.diff), 0xFF9AA4D8, 14, false);
-        if (this.Btn(x + 80, y + 116, 240, 48, "继续游戏", 0xFF3550C8, true, 19)) { this.paused = false; return; }
-        if (this.Btn(x + 80, y + 174, 240, 44, p.mode == 0 ? "重新开始本关" : "重新开始本局", 0xFF4A3D8A, true, 17)) {
+        this.TC(640, y + 92, Tr.F("pause.where", "{0} · {1}", p.mode == 0 ? Tr.F("hud.level_named", "第 {0} 关 · {1}", Convert.ToString(p.levelIdx + 1), p.LevelName()) : Tr.F("hud.floor_n", "第 {0} 层", Convert.ToString(p.stage)), this.DiffName(p.diff)), 0xFF9AA4D8, 14, false, 360);
+        if (this.Btn(x + 80, y + 116, 240, 48, Tr.T("pause.resume", "继续游戏"), 0xFF3550C8, true, 19)) { this.paused = false; return; }
+        if (this.Btn(x + 80, y + 174, 240, 44, p.mode == 0 ? Tr.T("pause.restart_level", "重新开始本关") : Tr.T("pause.restart_run", "重新开始本局"), 0xFF4A3D8A, true, 17)) {
             if (p.mode == 0) { this.StartCampaign(p.levelIdx); } else { this.StartEndless(p.mode == 2); }
             return;
         }
-        if (this.Btn(x + 80, y + 228, 116, 44, BkSfx.Muted() ? "声音：关" : "声音：开", 0xFF2E2A55, true, 15)) { BkSfx.ToggleMute(); }
-        if (this.Btn(x + 204, y + 228, 116, 44, "设置", 0xFF2E2A55, true, 15)) { this.settingsBack = SPlay; this.Go(SSettings); return; }
-        if (this.Btn(x + 80, y + 282, 240, 44, "返回菜单", 0xFF2E2A55, true, 17)) { this.paused = false; this.Go(SMenu); }
+        if (this.Btn(x + 80, y + 228, 116, 44, BkSfx.Muted() ? Tr.T("pause.sound_off", "声音：关") : Tr.T("pause.sound_on", "声音：开"), 0xFF2E2A55, true, 15)) { BkSfx.ToggleMute(); }
+        if (this.Btn(x + 204, y + 228, 116, 44, Tr.T("menu.settings", "设置"), 0xFF2E2A55, true, 15)) { this.settingsBack = SPlay; this.Go(SSettings); return; }
+        if (this.Btn(x + 80, y + 282, 240, 44, Tr.T("common.menu", "返回菜单"), 0xFF2E2A55, true, 17)) { this.paused = false; this.Go(SMenu); }
     }
 
     // ---------------- 教学 ----------------
@@ -922,14 +1017,14 @@ public class BkApp : IGuiHostLoop {
         int s = this.tutStep;
         double hx; double hy; double hw; double hh;
         string title; string body;
-        if (s == 0) { hx = p.padX - p.padW / 2 - 24; hy = BkPlay.PY - 26; hw = p.padW + 48; hh = 60; title = "移动挡板"; body = "移动鼠标，或按 ← → 键，让挡板左右滑动"; }
-        else if (s == 1) { hx = p.padX - 130; hy = BkPlay.PY - 230; hw = 260; hh = 260; title = "发球"; body = "白色瞄准线会来回摆动，点击或按空格把球发出去"; }
-        else if (s == 2) { hx = BkPlay.FX0; hy = BkPlay.PY - 40; hw = BkPlay.FX1 - BkPlay.FX0; hh = 76; title = "接球与精准回击"; body = "用挡板接住球。球快碰到挡板的一瞬间点击，就是精准回击：下一块砖一击必碎"; }
+        if (s == 0) { hx = p.padX - p.padW / 2 - 24; hy = BkPlay.PY - 26; hw = p.padW + 48; hh = 60; title = Tr.T("tut.0.title", "移动挡板"); body = Tr.T("tut.0.body", "移动鼠标，或按 ← → 键，让挡板左右滑动"); }
+        else if (s == 1) { hx = p.padX - 130; hy = BkPlay.PY - 230; hw = 260; hh = 260; title = Tr.T("tut.1.title", "发球"); body = Tr.T("tut.1.body", "白色瞄准线会来回摆动，点击或按空格把球发出去"); }
+        else if (s == 2) { hx = BkPlay.FX0; hy = BkPlay.PY - 40; hw = BkPlay.FX1 - BkPlay.FX0; hh = 76; title = Tr.T("tut.2.title", "接球与精准回击"); body = Tr.T("tut.2.body", "用挡板接住球。球快碰到挡板的一瞬间点击，就是精准回击：下一块砖一击必碎"); }
         else if (s == 3) {
             double cx = p.caps.Count > 0 ? p.caps[0].x : p.padX;
-            hx = cx - 60; hy = 200; hw = 120; hh = BkPlay.PY + 40 - 200; title = "胶囊"; body = "碎砖会掉落胶囊，用挡板接住获得能力。灰色的「缩」是坏胶囊";
+            hx = cx - 60; hy = 200; hw = 120; hh = BkPlay.PY + 40 - 200; title = Tr.T("tut.3.title", "胶囊"); body = Tr.F("tut.3.body", "碎砖会掉落胶囊，用挡板接住获得能力。灰色的「{0}」是坏胶囊", BkTr.CapName(7));
         }
-        else { hx = BkPlay.GX0 - 6; hy = BkPlay.GY0 - 8; hw = BkPlay.SPAN + 12; hh = 150; title = "过关目标"; body = "打碎全部彩色砖就能过关；钢砖打不碎。过关后可以三选一挑选强化"; }
+        else { hx = BkPlay.GX0 - 6; hy = BkPlay.GY0 - 8; hw = BkPlay.SPAN + 12; hh = 150; title = Tr.T("tut.4.title", "过关目标"); body = Tr.T("tut.4.body", "打碎全部彩色砖就能过关；钢砖打不碎。过关后可以三选一挑选强化"); }
         int dim = 0x90000000;
         G.Rect(-G.ox, -G.oy, G.stageW, hy + G.oy, dim);
         G.Rect(-G.ox, hy + hh, G.stageW, G.stageH, dim);
@@ -943,12 +1038,12 @@ public class BkApp : IGuiHostLoop {
         double by = hy > 380 ? hy - bh - 24 : hy + hh + 24;
         if (s == 3) { by = 300; bx = hx > 640 ? hx - bw - 24 : hx + hw + 24; bx = Math.Max(BkPlay.FX0 + 8, Math.Min(BkPlay.FX1 - bw - 8, bx)); }
         this.Panel(bx, by, bw, bh);
-        G.TextL(bx + 24, by + 28, "新手教学 " + Convert.ToString(s + 1) + " / 5 · " + title, BkArt.Cyan, 18, true);
-        G.TextWrap(bx + 24, by + 52, bw - 48, body, 0xFFEAF2FF, 15, 22);
+        this.TL(bx + 24, by + 28, Tr.F("tut.head", "新手教学 {0} / 5 · {1}", Convert.ToString(s + 1), title), BkArt.Cyan, 18, true, bw - 48);
+        this.WrapFit(bx + 24, by + 52, bw - 48, s == 4 ? 44 : 66, body, 0xFFEAF2FF, 15, 22);
         if (s == 4) {
-            if (this.Btn(bx + bw - 150, by + bh - 48, 130, 36, "开始闯关", 0xFFB0307A, true, 16)) { this.EndTutorial(); return; }
+            if (this.Btn(bx + bw - 150, by + bh - 48, 130, 36, Tr.T("tut.go", "开始闯关"), 0xFFB0307A, true, 16)) { this.EndTutorial(); return; }
         }
-        if (this.Btn(880, 676, 130, 34, "跳过教学", 0xFF2E2A55, true, 14)) { this.EndTutorial(); }
+        if (this.Btn(880, 676, 130, 34, Tr.T("tut.skip", "跳过教学"), 0xFF2E2A55, true, 14)) { this.EndTutorial(); }
     }
 
     // ---------------- 自测 ----------------
@@ -1149,8 +1244,9 @@ public class BkApp : IGuiHostLoop {
         else if (s == 18) { this.Shot("bk-18-gameover"); this.Go(SAch); this.achQueue.Add(19); this.achT = 0.5; this.Adv(0.4); }
         else if (s == 19) { this.Shot("bk-19-achievements"); this.Go(STheme); this.Adv(0.4); }
         else if (s == 20) { this.Shot("bk-20-themes"); this.themeSel = 2; BkArt.SetTheme(2); this.Go(SSettings); this.resetArm = 2; this.Adv(0.4); }
-        else if (s == 21) { this.Shot("bk-21-settings"); this.StartCampaign(19); p.introT = 5; p.Action(); this.AutoPlay(8); }
-        else if (s == 22) { this.Shot("bk-22-theme-lava-boss"); this.themeSel = 0; BkArt.SetTheme(0); this.tourDone = true; if (h != null) { h.RequestStop(); } }
+        else if (s == 21) { this.Shot("bk-21-settings"); this.langBack = SSettings; this.Go(SLang); this.Adv(0.4); }
+        else if (s == 22) { this.Shot("bk-22-lang"); this.StartCampaign(19); p.introT = 5; p.Action(); this.AutoPlay(8); }
+        else if (s == 23) { this.Shot("bk-23-theme-lava-boss"); this.themeSel = 0; BkArt.SetTheme(0); this.tourDone = true; if (h != null) { h.RequestStop(); } }
     }
 }
 
@@ -1163,7 +1259,7 @@ public class BkMain {
             while (!app.tourDone && guard < 200000) { app.HeadlessTick(1.0 / 60); guard = guard + 1; }
             return;
         }
-        GuiHost host = new GuiHost("棱镜破壁", 1280, 720, 16);
+        GuiHost host = new GuiHost("Prism Breaker", 1280, 720, 16);
         host.Run(new BkApp());
     }
 }

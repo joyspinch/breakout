@@ -172,7 +172,8 @@ public class BkArt {
         double[] xi = new double[] { cx, cx + r * 0.8, cx, cx - r * 0.8 };
         double[] yi = new double[] { cy - r * 0.8, cy, cy + r * 0.8, cy };
         BkArt.FillPoly(xi, yi, col);
-        G.TextC(cx, cy + 1, BkMeta.perkGlyph[k], 0xFFFFFFFF, r * 0.8, true);
+        string gl = BkTr.PerkGlyph(k);
+        G.TextC(cx, cy + 1, gl, 0xFFFFFFFF, Tr.Fit(gl, r * 1.5, r * 0.8, r * 0.45), true);
         for (int i = 0; i < lv; i = i + 1) { G.Circle(cx - (lv - 1) * 4 + i * 8, cy + r + 6, 2.5, 0xFFFFFFFF); }
     }
     public static double Mod(double a, double b) { return a - Math.Floor(a / b) * b; }
@@ -344,14 +345,8 @@ public class BkArt {
         if (charged) { G.Ring(x, y, r + 4 + Math.Sin(time * 20) * 1.5, 0xE0FFFFFF, 2); }
     }
 
-    public static string CapLabel(int k) {
-        string[] t = new string[] { "宽", "分", "慢", "光", "粘", "火", "命", "缩" };
-        return t[k];
-    }
-    public static string CapName(int k) {
-        string[] t = new string[] { "加宽", "分裂", "缓速", "激光", "黏附", "烈焰", "生命", "缩短" };
-        return t[k];
-    }
+    public static string CapLabel(int k) { return BkTr.CapGlyph(k); }
+    public static string CapName(int k) { return BkTr.CapName(k); }
     public static int CapColor(int k) {
         int[] t = new int[] { 0xFF3FA8FF, 0xFFB46BFF, 0xFF4FE0C8, 0xFFFF4F7A, 0xFF4FD86A, 0xFFFF8A2A, 0xFFFF5AA8, 0xFF7A7F96 };
         return t[k];
@@ -365,7 +360,8 @@ public class BkArt {
         G.RGrad(cx - w / 2, cy - h / 2, w, h, h / 2, G.Lerp(col, 0xFFFFFFFF, 0.35), G.Lerp(col, 0xFF000000, 0.35));
         G.Rect(cx - w / 2 + 8, cy - h / 2 + 3, w - 16, 2, 0x90FFFFFF);
         G.RStroke(cx - w / 2, cy - h / 2, w, h, h / 2, 0xC0FFFFFF, 1.2);
-        G.TextC(cx, cy + 1 + bob * 0, BkArt.CapLabel(k), 0xFFFFFFFF, 14, true);
+        string lb = BkArt.CapLabel(k);
+        G.TextC(cx, cy + 1 + bob * 0, lb, 0xFFFFFFFF, Tr.Fit(lb, w - 8, 14, 9), true);
     }
 
     public static void Lock(double cx, double cy, double s, int col) {
@@ -376,7 +372,9 @@ public class BkArt {
     }
 
     // 霓虹标题字：多层描边发光
-    public static void NeonText(double cx, double cy, string s, double size, int col, double time) {
+    public static void NeonText(double cx, double cy, string s, double size, int col, double time) { BkArt.NeonTextW(cx, cy, s, size, col, time, 1100); }
+    public static void NeonTextW(double cx, double cy, string s, double size, int col, double time, double maxW) {
+        size = Tr.Fit(s, maxW, size, size * 0.45);
         G.Glow(cx, cy, size * 2.6, G.A(col, 0.45), 80);
         G.TextC(cx + 3, cy + 5, s, 0xA0000000, size, true);
         G.TextC(cx - 2, cy, s, G.A(BkArt.Magenta, 0.85), size, true);

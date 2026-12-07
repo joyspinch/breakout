@@ -1,0 +1,347 @@
+ach.0.desc	İlk tuğlanı kır
+ach.0.name	İlk Çatlak
+ach.1.desc	Toplam 500 tuğla kır
+ach.1.name	Tuğla Kırıcı
+ach.10.desc	Toplam 6 kez boss yen
+ach.10.name	Boss Avcısı
+ach.11.desc	Can kaybetmeden bir boss yen
+ach.11.name	Kusursuz Zafer
+ach.12.desc	Sonsuz modda 10. kata ulaş
+ach.12.name	Derin Dalış
+ach.13.desc	Sonsuz modda 25. kata ulaş
+ach.13.name	Uçurum Gezgini
+ach.14.desc	3 günlük meydan okuma tamamla
+ach.14.name	Her Gün
+ach.15.desc	Toplam 30 güçlendirme seç
+ach.15.name	Yapı Ustası
+ach.16.desc	Toplam 100 kapsül yakala
+ach.16.name	Kapsül Koleksiyoncusu
+ach.17.desc	100 patlayıcı tuğla patlat
+ach.17.name	Yıkım Uzmanı
+ach.18.desc	Portallardan 50 kez geç
+ach.18.name	Solucan Deliği Turisti
+ach.19.desc	100 kusursuz karşılama yap
+ach.19.name	Keskin Nişancı
+ach.2.desc	Toplam 3.000 tuğla kır
+ach.2.name	Yıkım Ekibi
+ach.20.desc	20 anahtar tuğla kır
+ach.20.name	Çilingir
+ach.21.desc	50 gizli tuğlayı ortaya çıkar
+ach.21.name	Perde Kaldırıcı
+ach.22.desc	15 bölümü hatasız geç
+ach.22.name	Sıfır Hata
+ach.23.desc	Tek oyunda 30.000 puan yap
+ach.23.name	Yüksek Skor
+ach.24.desc	Hardcore'da 5 bölüm geç
+ach.24.name	Hardcore Oyuncu
+ach.25.desc	500 lazer ateşle
+ach.25.name	Lazer Manyağı
+ach.26.desc	60 yenilenen tuğla kır
+ach.26.name	Sonsuz Çiçek
+ach.3.desc	20'lik kombo yap
+ach.3.name	Kombo Çaylağı
+ach.4.desc	60'lık kombo yap
+ach.4.name	Kombo Ustası
+ach.5.desc	Toplam 10 bölüm geç
+ach.5.name	Kâşif
+ach.6.desc	Toplam 40 bölüm geç
+ach.6.name	Seyyah
+ach.7.desc	10 bölümde 3 yıldız al
+ach.7.name	Mükemmeliyetçi
+ach.8.desc	120 yıldızın hepsini topla
+ach.8.name	Yıldız Koleksiyonu
+ach.9.desc	Bir boss yen
+ach.9.name	Bekçi Düştü
+ach.toast	Başarım · {0}
+ach.unlocked_n	Açılan {0} / {1}
+boss.1.name	Kapı Prizması
+boss.2.name	Ayna Kraliçe
+boss.3.name	Erimiş Dev
+boss.4.name	Prizma Kalbi
+cap.0.glyph	G
+cap.0.name	Geniş
+cap.1.glyph	×3
+cap.1.name	Çoklu Top
+cap.2.glyph	Y
+cap.2.name	Yavaş
+cap.3.glyph	L
+cap.3.name	Lazer
+cap.4.glyph	Y+
+cap.4.name	Yapışkan
+cap.5.glyph	A
+cap.5.name	Ateş
+cap.6.glyph	+1
+cap.6.name	Can
+cap.7.glyph	K
+cap.7.name	Küçült
+common.back	Geri
+common.menu	Ana Menü
+diff.0	Rahat
+diff.0.desc	5 can · yavaş top · yumuşak bosslar
+diff.1	Standart
+diff.1.desc	3 can · tasarlandığı gibi
+diff.2	Hardcore
+diff.2.desc	2 can · hızlı top · puan ×1,5
+gen.0.name	Yankı
+gen.1.name	Kırık Işık
+gen.10.name	Ayna Uçurumu
+gen.11.name	Ateş Böceği
+gen.2.name	Yıldız Tozu
+gen.3.name	Dip Akıntısı
+gen.4.name	Kırılma
+gen.5.name	Nabız
+gen.6.name	Hayalet Prizma
+gen.7.name	Kor
+gen.8.name	Kutup Işığı
+gen.9.name	Boşluk
+gen.boss	Derin Boss · {0}
+gen.title	{0} · {1}
+hud.best	Rekor
+hud.boss_hp	Boss canı
+hud.cap_guide	Kapsüller
+hud.catch_caps	Düşen kapsülleri yakala
+hud.combo	Kombo
+hud.daily_n	Günlük · {0}. kat
+hud.effects	Aktif Etkiler
+hud.expand_n	{0} ×{1}
+hud.floor_n	{0}. kat
+hud.help1	Fare / ←→ hareket
+hud.help2	Tık / Boşluk: servis · karşılama · lazer
+hud.help3	Esc duraklat · M sessiz
+hud.level_n	Bölüm {0}
+hud.level_named	Bölüm {0} · {1}
+hud.lives	Can
+hud.no_perks	Henüz güçlendirme yok
+hud.pause_btn	Duraklat  P
+hud.perk_after	Bölüm sonunda 3'ten 1
+hud.pulse_help	Kusursuz karşılama: top rakete değmeden hemen önce tıkla ya da Boşluk'a bas; sıradaki tuğla tek vuruşta kırılır.
+hud.remaining	Kalan tuğla
+hud.run_perks	Güçlendirmeler
+hud.score	Puan
+hud.shield_n	Güvenlik Ağı ×{0}
+hud.stunned	Raket sersemledi!
+hud.today_best	Bugünün en iyisi
+hud.tut_lives	Eğitim · sınırsız
+intro.boss_suffix	{0} · Boss Savaşı
+intro.daily_n	Günlük Meydan Okuma · {0}. kat
+intro.endless_n	Sonsuz · {0}. kat
+lang.ok	Tamam
+lang.sub	İstediğin zaman Ayarlar'dan değiştirebilirsin
+lang.title	Dil Seç
+level.0.name	İlk Işık
+level.0.tip	Bölümü geçmek için tüm renkli tuğlaları kır
+level.1.name	Yüzeyler
+level.1.tip	Altın tuğlalar her zaman kapsül düşürür
+level.10.name	Gölgeler
+level.10.tip	Yeni tuğla: gizli — ilk vuruş onu sadece görünür kılar
+level.11.name	Yeniden Doğuş
+level.11.tip	Yeni tuğla: yenilenen — başkaları kaldıkça 10 sn sonra geri gelir
+level.12.name	Solucan Deliği
+level.12.tip	Yeni: portallar — top birinden girer, diğerinden çıkar
+level.13.name	Montaj Hattı
+level.13.tip	Yeni: bant sıraları durmadan döner
+level.14.name	Mayın Tarlası
+level.15.name	Yıldız Kapısı
+level.16.name	Gizli Akıntı
+level.17.name	Gizli Kapı
+level.18.name	Ocak
+level.19.name	Ayna Kraliçe
+level.19.tip	Boss: kraliçe muhafız tuğlalar çağırır
+level.2.name	İkiz Kuleler
+level.20.name	Zincirler
+level.20.tip	Yeni tuğla: anahtar — tüm anahtarları kır, kilitler açılsın
+level.21.name	Faz
+level.21.tip	Yeni tuğla: faz — kalkanı parlarken kırılmaz
+level.22.name	Çift Akış
+level.23.name	Merdiven
+level.24.name	Kasa
+level.25.name	Girdap
+level.26.name	Labirent
+level.27.name	Prizma
+level.28.name	Gelgit
+level.29.name	Erimiş Dev
+level.29.tip	Boss: dev üçlü yelpaze atış yapar
+level.3.name	Fitil
+level.3.tip	Yeni tuğla: patlayıcı — etrafındaki her şeyi uçurur
+level.30.name	İkizler
+level.31.name	Hazine
+level.32.name	Anahtar Dizisi
+level.33.name	Sarkaç
+level.34.name	Yıldız Denizi
+level.35.name	Yarık
+level.36.name	Sisli Koridorlar
+level.37.name	Sondan Önceki Gece
+level.38.name	Kırılma Anı
+level.39.name	Prizma Kalbi
+level.39.tip	Son boss: üç faz, her şeyini ver
+level.4.name	Çelik Parmaklık
+level.4.tip	Çelik kırılmaz; etrafından dolaş
+level.5.name	Salınım
+level.5.tip	Oklu sıralar sağa sola sallanır
+level.6.name	Kovan
+level.7.name	Kale
+level.7.tip	Alttaki boşluktan içeri gir
+level.8.name	Kalp Atışı
+level.9.name	Kapı Prizması
+level.9.tip	Boss: çekirdeği kır, kırmızı mermilerden kaç
+menu.ach	Başarımlar
+menu.ach_n	Başarımlar {0} / {1}
+menu.continue	Devam · Bölüm {0}
+menu.daily	Günlük Meydan Okuma
+menu.daily_best_n	Bugünün en iyisi {0}
+menu.daily_none	Bugün henüz oynanmadı
+menu.daily_note1	Herkese aynı bölümler ve güçlendirmeler
+menu.daily_note2	Standart · tek deneme
+menu.endless	Sonsuz Mod
+menu.endless_note	Her 5 katta bir boss · güçlendirmeler birikir
+menu.endless_rec	Sonsuz Rekoru
+menu.help	Fare / ←→ hareket · Tık / Boşluk servis ve kusursuz karşılama · P duraklat · M sessiz · Esc geri
+menu.high_n	Rekor {0}
+menu.quit	Çıkış
+menu.restart	1. bölümden başla
+menu.select	Bölüm Seç
+menu.settings	Ayarlar
+menu.start	Oyna
+menu.subtitle	PRISM  BREAKER  ·  NEON TUĞLA KIRMA
+menu.themes	Temalar
+menu.today	Bugünün Meydan Okuması
+menu.untried	Henüz denenmedi
+over.new_high	Yeni rekor!
+over.retry	Tekrar Dene
+over.title	Enerji Bitti
+over.total	Toplam {0}
+over.where_floor	{0}. katta düştün
+over.where_level	Bölüm {0} · {1} noktasında durdun
+over.why_edge	Son top raketin kenarından kaydı
+over.why_left	Son top raketin solundan kaçtı
+over.why_right	Son top raketin sağından kaçtı
+over.why_stun	Boss atışı raketi sersemletti, top kaçtı
+over.with_deepest	{0} · En derin: {1}. kat
+pause.restart_level	Bölümü Yeniden Başlat
+pause.restart_run	Oyunu Yeniden Başlat
+pause.resume	Devam Et
+pause.sound_off	Ses: Kapalı
+pause.sound_on	Ses: Açık
+pause.title	Duraklatıldı
+pause.where	{0} · {1}
+perk.0.desc	Raket kalıcı olarak 18 genişler
+perk.0.glyph	G
+perk.0.name	Geniş Raket
+perk.1.desc	Serviste fazladan 1 top
+perk.1.glyph	×2
+perk.1.name	Çift Servis
+perk.10.desc	Top hızı −%8
+perk.10.glyph	S
+perk.10.name	Sakin Hız
+perk.11.desc	Puan +%20
+perk.11.glyph	$
+perk.11.name	Altın Dokunuş
+perk.2.desc	Top hasarı +1
+perk.2.glyph	A
+perk.2.name	Ağır Vuruş
+perk.3.desc	Kapsüller rakete uçar
+perk.3.glyph	M
+perk.3.name	Mıknatıs
+perk.4.desc	Hemen +1 can
+perk.4.glyph	+1
+perk.4.name	İkinci Nefes
+perk.5.desc	Her bölüme 6 sn lazerle başla
+perk.5.glyph	L
+perk.5.name	Lazerli Başlangıç
+perk.6.desc	Normal karşılama komboyu sadece yarıya indirir
+perk.6.glyph	K
+perk.6.name	Kombo Tılsımı
+perk.7.desc	+%50 kapsül, daha az kötü kapsül
+perk.7.glyph	★
+perk.7.name	Şans Yıldızı
+perk.8.desc	Her bölümde 1 kaçan topu kurtarır
+perk.8.glyph	G+
+perk.8.name	Güvenlik Ağı
+perk.9.desc	Her bölüme 5 sn ateşle başla
+perk.9.glyph	A
+perk.9.name	Ateşli Başlangıç
+perk.level	Sv. {0} → {1}
+perk.new	Yeni güçlendirme
+perk.sub	Güçlendirmeler 3. seviyeye kadar birikir ve oyun boyunca sürer · 1 / 2 / 3 tuşları
+perk.title	Bir Güçlendirme Seç
+play.assist	Nişan yardımı
+play.boss_down	{0} yok edildi!
+play.boss_phase	{0}  ·  Faz {1}
+play.combo	Kombo ×{0}
+play.phase	Faz {0}!
+play.pulse	Kusursuz!
+play.shield	Kurtarıldı!
+play.stunned	Sersem!
+play.unlocked	Kilitler açıldı!
+result.all_clear	Hepsi tamam!
+result.all_themes	Tüm temalar açık · Yıldız {0} / 120
+result.boss_clear	Boss yenildi!
+result.clear	Bölüm Tamam
+result.floor_clear	{0}. kat geçildi
+result.misses	{0} hata
+result.next	Sıradaki: {0}
+result.next_boss	Sıradaki: {0} (boss)
+result.next_floor	Sıradaki: {0}. kat
+result.next_floor_boss	Sıradaki katta boss var!
+result.next_theme	Yıldız {0} / 120 · "{2}" teması için {1} yıldız daha
+result.no_miss	Hatasız
+result.perks_kept	Güçlendirmeler oyunun sonuna kadar sürer
+result.pick	Güçlendirme Seç →
+result.replay	Tekrar Oyna
+result.scores	Bölüm {0}   ·   Toplam {1}
+result.stats	{0}  ·  En iyi kombo {1}  ·  Süre {2} sn
+result.with_record	{0}  ·  Yeni rekor!
+select.boss	BOSS
+select.stars	{0} / {1} yıldız · her 10 bölümde bir boss
+settings.controls	Kontroller
+settings.diff	Zorluk
+settings.display	Dil ve Ekran
+settings.full_off	Tam ekran: Kapalı (F11)
+settings.full_on	Tam ekran: Açık (F11)
+settings.key1	Fare / ← → / A D  raketi oynat
+settings.key2	Tık / Boşluk / ↑  servis · kusursuz karşılama · lazer
+settings.key3	P / Esc  duraklat    M  sessiz    1 2 3  güçlendirme seç
+settings.lang_btn	Dil: {0}
+settings.music	Müzik
+settings.reset	Kaydı Sil
+settings.reset_confirm	Tekrar tıkla
+settings.reset_note	İlerleme, yıldız, başarım ve rekorları siler
+settings.reset_warn	Tüm ilerleme, yıldız ve başarımlar silinecek!
+settings.save	Kayıt
+settings.save_note	Dosya ~/.zan-prism/profile.txt · her bölümden sonra otomatik kayıt
+settings.sfx	Ses Efektleri
+settings.tut	Eğitim
+settings.tut_replay	Eğitimi Tekrarla
+theme.0.name	Neon
+theme.1.name	Derin Deniz
+theme.2.name	Lav
+theme.3.name	Kutup Işığı
+theme.4.name	Siyah Altın
+theme.need	{0} yıldız gerekli
+theme.sub	Kampanya yıldızlarıyla yeni paletler aç · {0} yıldızın var
+theme.use	Kullan
+theme.using	Kullanımda
+tip.0	İpucu: top düşmeden hemen önce tıkla, kusursuz karşılamayla sıradaki tuğla tek vuruşta kırılır
+tip.1	İpucu: topun rakete değdiği nokta açıyı belirler; köşelere nişan almak için kenarları kullan
+tip.2	İpucu: önce "{0}" ve "{1}" kapsüllerini al, gri "{2}" kapsülünden kaç
+tip.3	İpucu: "{0}" ve "{1}" gibi güçlendirmeler oyunu çok daha güvenli yapar
+tip.4	İpucu: gizli tuğlalar ilk vuruşta sadece görünür; yenilenen tuğlaları tek seferde temizle
+tip.boss	İpucu: kırmızı mermiler raketi bir saniye sersemletir; karşılamadan önce yana kaç
+tip.hard	İpucu: Hardcore çok mu zor? Ayarlar'dan Standart ya da Rahat'a geç
+title	Prism Breaker
+toast.perk	Güçlendirme alındı: {0}
+toast.reset	Kayıt silindi
+toast.tut_done	Eğitim tamam · haydi başlayalım!
+tut.0.body	Raketi kaydırmak için fareyi oynat ya da ← → tuşlarına bas
+tut.0.title	Raketi Oynat
+tut.1.body	Beyaz nişan çizgisi sağa sola sallanır; servis için tıkla ya da Boşluk'a bas
+tut.1.title	Servis
+tut.2.body	Topu raketle karşıla. Değmeden hemen önce tıklarsan kusursuz karşılama olur: sıradaki tuğla tek vuruşta kırılır
+tut.2.title	Karşılama ve Kusursuz Karşılama
+tut.3.body	Kırılan tuğlalardan kapsül düşer; güç kazanmak için yakala. Gri "{0}" kötüdür
+tut.3.title	Kapsüller
+tut.4.body	Tüm renkli tuğlaları kır; çelik kırılmaz. Bölüm sonunda 3 güçlendirmeden birini seç
+tut.4.title	Hedef
+tut.go	Başla
+tut.head	Eğitim {0} / 5 · {1}
+tut.skip	Eğitimi Geç

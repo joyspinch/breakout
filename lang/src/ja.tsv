@@ -1,0 +1,347 @@
+ach.0.desc	ブロックを1個壊す
+ach.0.name	はじめの一撃
+ach.1.desc	ブロックを累計500個壊す
+ach.1.name	ブロック職人
+ach.10.desc	ボスを累計6回倒す
+ach.10.name	ボスハンター
+ach.11.desc	ライフを失わずにボスを倒す
+ach.11.name	ノーダメージ撃破
+ach.12.desc	エンドレスで10階に到達
+ach.12.name	ディープダイブ
+ach.13.desc	エンドレスで25階に到達
+ach.13.name	深淵の旅人
+ach.14.desc	デイリーチャレンジを3回クリア
+ach.14.name	毎日コツコツ
+ach.15.desc	強化を累計30回選ぶ
+ach.15.name	ビルドの達人
+ach.16.desc	カプセルを累計100個キャッチ
+ach.16.name	カプセル収集家
+ach.17.desc	爆破ブロックを100個起爆
+ach.17.name	爆破のプロ
+ach.18.desc	ワープゲートを50回くぐる
+ach.18.name	ワームホール旅行者
+ach.19.desc	ジャストリターンを100回決める
+ach.19.name	精密射手
+ach.2.desc	ブロックを累計3000個壊す
+ach.2.name	解体屋
+ach.20.desc	鍵ブロックを20個壊す
+ach.20.name	鍵師
+ach.21.desc	隠しブロックを50個暴く
+ach.21.name	見破る者
+ach.22.desc	ノーミスで15回クリア
+ach.22.name	ノーミス
+ach.23.desc	1回の挑戦で30000点を取る
+ach.23.name	ハイスコアラー
+ach.24.desc	ハードコアで5回クリア
+ach.24.name	ハードコアゲーマー
+ach.25.desc	レーザーを500発撃つ
+ach.25.name	レーザー狂
+ach.26.desc	再生ブロックを60個壊す
+ach.26.name	生生流転
+ach.3.desc	一度に20コンボ
+ach.3.name	コンボ入門
+ach.4.desc	一度に60コンボ
+ach.4.name	コンボマスター
+ach.5.desc	累計10回クリア
+ach.5.name	挑戦者
+ach.6.desc	累計40回クリア
+ach.6.name	遠征者
+ach.7.desc	10ステージで星3つ
+ach.7.name	完璧主義
+ach.8.desc	星を120個すべて集める
+ach.8.name	オールスター
+ach.9.desc	ボスを1回倒す
+ach.9.name	門番撃破
+ach.toast	実績解除 · {0}
+ach.unlocked_n	解除済み {0} / {1}
+boss.1.name	門番プリズム
+boss.2.name	ミラークイーン
+boss.3.name	溶核の巨像
+boss.4.name	終焉のプリズム核
+cap.0.glyph	広
+cap.0.name	ワイド
+cap.1.glyph	分
+cap.1.name	マルチ
+cap.2.glyph	遅
+cap.2.name	スロー
+cap.3.glyph	光
+cap.3.name	レーザー
+cap.4.glyph	粘
+cap.4.name	キャッチ
+cap.5.glyph	炎
+cap.5.name	ファイア
+cap.6.glyph	命
+cap.6.name	ライフ
+cap.7.glyph	縮
+cap.7.name	ショート
+common.back	戻る
+common.menu	メニューへ
+diff.0	カジュアル
+diff.0.desc	ライフ5 · ボール遅め · ボスは控えめ
+diff.1	スタンダード
+diff.1.desc	ライフ3 · 標準の手ごたえ
+diff.2	ハードコア
+diff.2.desc	ライフ2 · ボール速め · スコア×1.5
+gen.0.name	残響
+gen.1.name	裂光
+gen.10.name	鏡淵
+gen.11.name	蛍火
+gen.2.name	星屑
+gen.3.name	暗流
+gen.4.name	屈折
+gen.5.name	パルス
+gen.6.name	幻のプリズム
+gen.7.name	残り火
+gen.8.name	オーロラ
+gen.9.name	虚空
+gen.boss	深層ボス · {0}
+gen.title	{0} · {1}
+hud.best	ベスト
+hud.boss_hp	ボスHP
+hud.cap_guide	カプセル図鑑
+hud.catch_caps	落ちてくるカプセルを取ろう
+hud.combo	コンボ
+hud.daily_n	デイリー · {0}階
+hud.effects	効果中
+hud.expand_n	{0} ×{1}
+hud.floor_n	{0}階
+hud.help1	マウス / ←→ 移動
+hud.help2	クリック / スペース：発射·リターン·レーザー
+hud.help3	Esc 一時停止 · M ミュート
+hud.level_n	ステージ {0}
+hud.level_named	ステージ {0} · {1}
+hud.lives	ライフ
+hud.no_perks	強化なし
+hud.pause_btn	一時停止  P
+hud.perk_after	クリア後に3択
+hud.pulse_help	ジャストリターン：ボールがパドルに当たる直前にクリックかスペース。次のブロックを一撃で壊せる。
+hud.remaining	残りブロック
+hud.run_perks	今回の強化
+hud.score	スコア
+hud.shield_n	セーフティネット ×{0}
+hud.stunned	パドル麻痺中！
+hud.today_best	本日ベスト
+hud.tut_lives	チュートリアル · 無限
+intro.boss_suffix	{0} · ボス戦
+intro.daily_n	デイリーチャレンジ · {0}階
+intro.endless_n	エンドレス · {0}階
+lang.ok	決定
+lang.sub	「設定」からいつでも変更できます
+lang.title	言語を選択
+level.0.name	はじまりの光
+level.0.tip	色つきブロックを全部壊せばクリア
+level.1.name	プリズム面
+level.1.tip	金ブロックは必ずカプセルを落とす
+level.10.name	影
+level.10.tip	新ブロック：隠しブロック — 最初の一撃では姿を現すだけ
+level.11.name	よみがえり
+level.11.tip	新ブロック：再生ブロック — 10秒で復活。他を全部壊すともう戻らない
+level.12.name	ワームホール
+level.12.tip	新ギミック：ワープゲート — 片方に入るともう片方から出る
+level.13.name	ベルトコンベア
+level.13.tip	新ギミック：コンベア列はぐるぐる流れ続ける
+level.14.name	地雷原
+level.15.name	スターゲート
+level.16.name	暗流
+level.17.name	隠し扉
+level.18.name	溶鉱炉
+level.19.name	ミラークイーン
+level.19.tip	ボス戦：女王は護衛ブロックを呼び出す
+level.2.name	ツインタワー
+level.20.name	鎖
+level.20.tip	新ブロック：鍵ブロック — 鍵を全部壊すと錠ブロックが壊せる
+level.21.name	位相
+level.21.tip	新ブロック：位相ブロック — シールドが光っている間は壊せない
+level.22.name	二重流
+level.23.name	階段
+level.24.name	金庫室
+level.25.name	旋回
+level.26.name	迷宮
+level.27.name	プリズム
+level.28.name	潮汐
+level.29.name	溶核の巨像
+level.29.tip	ボス戦：巨像は3方向に弾をばらまく
+level.3.name	導火線
+level.3.tip	新ブロック：爆破ブロック — 壊すと周囲を吹き飛ばす
+level.30.name	ふたご座
+level.31.name	宝物庫
+level.32.name	鍵の陣
+level.33.name	振り子
+level.34.name	星の海
+level.35.name	裂け目
+level.36.name	霧の回廊
+level.37.name	決戦前夜
+level.38.name	破壁
+level.39.name	終焉のプリズム核
+level.39.tip	最終ボス：3段階、全力でいこう
+level.4.name	鋼の柵
+level.4.tip	鋼ブロックは壊せない。うまく避けよう
+level.5.name	ゆらぎ
+level.5.tip	矢印つきの列は左右に揺れる
+level.6.name	ハチの巣
+level.7.name	要塞
+level.7.tip	下のすき間から攻め込もう
+level.8.name	ハートビート
+level.9.name	門番プリズム
+level.9.tip	ボス戦：コアを壊し、赤い弾を避けよう
+menu.ach	実績
+menu.ach_n	実績 {0} / {1}
+menu.continue	続きから · ステージ {0}
+menu.daily	デイリーチャレンジ
+menu.daily_best_n	本日ベスト {0}
+menu.daily_none	今日はまだ挑戦していません
+menu.daily_note1	全員が同じステージと強化で挑戦
+menu.daily_note2	スタンダード · 一発勝負
+menu.endless	エンドレス
+menu.endless_note	5階ごとにボス · 強化が積み重なる
+menu.endless_rec	エンドレス記録
+menu.help	マウス / ←→ 移動 · クリック / スペース 発射とジャストリターン · P 一時停止 · M ミュート · Esc 戻る
+menu.high_n	ハイスコア {0}
+menu.quit	終了
+menu.restart	ステージ1から
+menu.select	ステージ選択
+menu.settings	設定
+menu.start	スタート
+menu.subtitle	PRISM  BREAKER  ·  ネオン・ブロック崩し
+menu.themes	テーマ
+menu.today	今日のチャレンジ
+menu.untried	未挑戦
+over.new_high	ハイスコア更新！
+over.retry	リトライ
+over.title	エネルギー切れ
+over.total	合計 {0}
+over.where_floor	{0}階で力尽きた
+over.where_level	ステージ {0} · {1} で終了
+over.why_edge	最後のボールがパドルの端をかすめて落ちた
+over.why_left	最後のボールがパドルの左を抜けた
+over.why_right	最後のボールがパドルの右を抜けた
+over.why_stun	ボスの弾でパドルが麻痺している間に落とした
+over.with_deepest	{0} · 最深 {1}階
+pause.restart_level	このステージをやり直す
+pause.restart_run	最初からやり直す
+pause.resume	再開
+pause.sound_off	サウンド：オフ
+pause.sound_on	サウンド：オン
+pause.title	一時停止
+pause.where	{0} · {1}
+perk.0.desc	パドルが永続的に18広くなる
+perk.0.glyph	広
+perk.0.name	ワイドパドル
+perk.1.desc	発射時にボールを1個追加
+perk.1.glyph	双
+perk.1.name	ダブル発射
+perk.10.desc	ボール速度 -8%
+perk.10.glyph	穏
+perk.10.name	スピード安定
+perk.11.desc	スコア +20%
+perk.11.glyph	金
+perk.11.name	黄金の指
+perk.2.desc	ボールのダメージ +1
+perk.2.glyph	重
+perk.2.name	ヘビーヒット
+perk.3.desc	カプセルが自動でパドルへ飛んでくる
+perk.3.glyph	磁
+perk.3.name	マグネット
+perk.4.desc	すぐにライフ +1
+perk.4.glyph	命
+perk.4.name	残機アップ
+perk.5.desc	各ステージ開始時に6秒間レーザー
+perk.5.glyph	光
+perk.5.name	レーザースタート
+perk.6.desc	普通のキャッチでもコンボは半分残る
+perk.6.glyph	鎖
+perk.6.name	コンボのお守り
+perk.7.desc	カプセル出現率 +50%、悪いカプセルが減る
+perk.7.glyph	幸
+perk.7.name	ラッキースター
+perk.8.desc	各ステージで1回だけ落球を防ぐ
+perk.8.glyph	盾
+perk.8.name	セーフティネット
+perk.9.desc	各ステージ開始時に5秒間ファイア
+perk.9.glyph	炎
+perk.9.name	ファイアスタート
+perk.level	Lv{0} → Lv{1}
+perk.new	新しい強化
+perk.sub	強化は3段階まで重ねられ、この挑戦の終わりまで続く · 1 / 2 / 3 で選択
+perk.title	強化を1つ選ぼう
+play.assist	エイム補助
+play.boss_down	{0} 撃破！
+play.boss_phase	{0}  ·  第{1}段階
+play.combo	コンボ ×{0}
+play.phase	第{0}段階！
+play.pulse	ジャスト！
+play.shield	セーフ！
+play.stunned	パドル麻痺！
+play.unlocked	錠が外れた！
+result.all_clear	全ステージクリア！
+result.all_themes	全テーマ解放済み · 星 {0} / 120
+result.boss_clear	ボス撃破！
+result.clear	ステージクリア
+result.floor_clear	{0}階 突破
+result.misses	ミス {0} 回
+result.next	次：{0}
+result.next_boss	次：{0}（ボス戦）
+result.next_floor	次：{0}階
+result.next_floor_boss	次の階：ボス出現！
+result.next_theme	星 {0} / 120 · あと{1}個で「{2}」テーマ解放
+result.no_miss	ノーミス
+result.perks_kept	強化はこの挑戦の終わりまで続く
+result.pick	強化を選ぶ →
+result.replay	もう一度
+result.scores	ステージ {0}   ·   合計 {1}
+result.stats	{0}  ·  最大コンボ {1}  ·  タイム {2}秒
+result.with_record	{0}  ·  新記録！
+select.boss	ボス
+select.stars	星 {0} / {1} · 10ステージごとにボス
+settings.controls	操作
+settings.diff	難易度
+settings.display	言語と表示
+settings.full_off	全画面：オフ（F11）
+settings.full_on	全画面：オン（F11）
+settings.key1	マウス / ← → / A D  パドル移動
+settings.key2	クリック / スペース / ↑  発射 · ジャストリターン · レーザー
+settings.key3	P / Esc  一時停止    M  ミュート    1 2 3  強化を選ぶ
+settings.lang_btn	言語：{0}
+settings.music	BGM音量
+settings.reset	セーブ削除
+settings.reset_confirm	もう一度押すと削除
+settings.reset_note	進行状況・星・実績・記録を消去
+settings.reset_warn	進行状況・星・実績がすべて消えます！
+settings.save	セーブ
+settings.save_note	保存先 ~/.zan-prism/profile.txt · ステージ終了ごとに自動保存
+settings.sfx	効果音量
+settings.tut	チュートリアル
+settings.tut_replay	チュートリアルをもう一度
+theme.0.name	ネオン
+theme.1.name	深海
+theme.2.name	溶岩
+theme.3.name	オーロラ
+theme.4.name	ブラックゴールド
+theme.need	星{0}個で解放
+theme.sub	キャンペーンの星で新しい配色を解放 · 現在 星{0}個
+theme.use	クリックで使用
+theme.using	使用中
+tip.0	ヒント：ボールが落ちる直前にクリックでジャストリターン。次のブロックを一撃で壊せる
+tip.1	ヒント：パドルのどこで受けるかで角度が変わる。端で受けて角を狙おう
+tip.2	ヒント：「{0}」「{1}」カプセルを優先し、灰色の「{2}」は避けよう
+tip.3	ヒント：「{0}」「{1}」の強化を選ぶと攻略が安定する
+tip.4	ヒント：隠しブロックは最初の一撃で姿を現すだけ。再生ブロックは一気に壊そう
+tip.boss	ヒント：赤い弾に当たるとパドルが1秒麻痺。受ける前に横へ避けよう
+tip.hard	ヒント：ハードコアが厳しいなら「設定」でスタンダードかカジュアルへ
+title	プリズムブレイカー
+toast.perk	強化獲得：{0}
+toast.reset	セーブデータを削除しました
+toast.tut_done	チュートリアル完了 · 本番スタート！
+tut.0.body	マウスを動かすか ← → キーでパドルを左右に動かそう
+tut.0.title	パドルを動かす
+tut.1.body	白い照準線が左右に揺れる。クリックかスペースでボールを発射
+tut.1.title	発射
+tut.2.body	パドルでボールを受け止めよう。当たる直前にクリックすればジャストリターン：次のブロックを一撃で壊せる
+tut.2.title	キャッチとジャストリターン
+tut.3.body	壊れたブロックからカプセルが落ちる。パドルで取ると能力ゲット。灰色の「{0}」は悪いカプセル
+tut.3.title	カプセル
+tut.4.body	色つきブロックを全部壊せばクリア。鋼ブロックは壊せない。クリア後は3つから強化を選べる
+tut.4.title	クリア条件
+tut.go	スタート
+tut.head	チュートリアル {0} / 5 · {1}
+tut.skip	スキップ
