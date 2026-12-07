@@ -288,7 +288,7 @@ result.no_miss	Không trượt
 result.perks_kept	Nâng cấp giữ đến hết lượt chơi
 result.pick	Chọn nâng cấp →
 result.replay	Chơi lại
-result.scores	Màn {0}   ·   Tổng {1}
+result.scores	Điểm màn {0}   ·   Tổng {1}
 result.stats	{0}  ·  Combo cao nhất {1}  ·  Thời gian {2} giây
 result.with_record	{0}  ·  Kỷ lục mới!
 select.boss	TRÙM

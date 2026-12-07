@@ -289,7 +289,7 @@
  "result.perks_kept": "Las mejoras duran hasta el final de la partida",
  "result.pick": "Elegir mejora →",
  "result.replay": "Repetir nivel",
- "result.scores": "Nivel {0}   ·   Total {1}",
+ "result.scores": "Puntos del nivel {0}   ·   Total {1}",
  "result.stats": "{0}  ·  Mejor combo {1}  ·  Tiempo {2} s",
  "result.with_record": "{0}  ·  ¡Récord!",
  "select.boss": "JEFE",

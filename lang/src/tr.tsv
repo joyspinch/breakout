@@ -288,7 +288,7 @@ result.no_miss	Hatasız
 result.perks_kept	Güçlendirmeler oyunun sonuna kadar sürer
 result.pick	Güçlendirme Seç →
 result.replay	Tekrar Oyna
-result.scores	Bölüm {0}   ·   Toplam {1}
+result.scores	Bölüm puanı {0}   ·   Toplam {1}
 result.stats	{0}  ·  En iyi kombo {1}  ·  Süre {2} sn
 result.with_record	{0}  ·  Yeni rekor!
 select.boss	BOSS

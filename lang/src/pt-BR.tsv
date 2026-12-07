@@ -288,7 +288,7 @@ result.no_miss	Sem erros
 result.perks_kept	As melhorias duram até o fim da partida
 result.pick	Escolher melhoria →
 result.replay	Jogar de novo
-result.scores	Fase {0}   ·   Total {1}
+result.scores	Pontos da fase {0}   ·   Total {1}
 result.stats	{0}  ·  Melhor combo {1}  ·  Tempo {2} s
 result.with_record	{0}  ·  Novo recorde!
 select.boss	CHEFE

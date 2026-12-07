@@ -289,7 +289,7 @@
  "result.perks_kept": "I potenziamenti durano fino alla fine della partita",
  "result.pick": "Scegli potenziamento →",
  "result.replay": "Rigioca",
- "result.scores": "Livello {0}   ·   Totale {1}",
+ "result.scores": "Punti livello {0}   ·   Totale {1}",
  "result.stats": "{0}  ·  Combo migliore {1}  ·  Tempo {2} s",
  "result.with_record": "{0}  ·  Nuovo record!",
  "select.boss": "BOSS",

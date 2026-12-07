@@ -288,7 +288,7 @@ result.no_miss	Tanpa meleset
 result.perks_kept	Peningkatan bertahan sampai permainan selesai
 result.pick	Pilih Peningkatan →
 result.replay	Main Lagi
-result.scores	Level {0}   ·   Total {1}
+result.scores	Skor level {0}   ·   Total {1}
 result.stats	{0}  ·  Kombo terbaik {1}  ·  Waktu {2} dtk
 result.with_record	{0}  ·  Rekor baru!
 select.boss	BOS

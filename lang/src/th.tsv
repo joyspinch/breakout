@@ -288,7 +288,7 @@ result.no_miss	ไม่พลาดเลย
 result.perks_kept	อัปเกรดอยู่จนจบรอบ
 result.pick	เลือกอัปเกรด →
 result.replay	เล่นด่านนี้อีกครั้ง
-result.scores	ด่านนี้ {0}   ·   รวม {1}
+result.scores	คะแนนด่านนี้ {0}   ·   รวม {1}
 result.stats	{0}  ·  คอมโบสูงสุด {1}  ·  เวลา {2} วิ
 result.with_record	{0}  ·  สถิติใหม่!
 select.boss	บอส

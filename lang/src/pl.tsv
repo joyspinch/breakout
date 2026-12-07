@@ -288,7 +288,7 @@ result.no_miss	Bez pudła
 result.perks_kept	Ulepszenia działają do końca gry
 result.pick	Wybierz ulepszenie →
 result.replay	Zagraj ponownie
-result.scores	Poziom {0}   ·   Razem {1}
+result.scores	Wynik poziomu {0}   ·   Razem {1}
 result.stats	{0}  ·  Najlepsze kombo {1}  ·  Czas {2} s
 result.with_record	{0}  ·  Nowy rekord!
 select.boss	BOSS

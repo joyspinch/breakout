@@ -289,7 +289,7 @@
  "result.perks_kept": "Perks last until the end of the run",
  "result.pick": "Choose Perk →",
  "result.replay": "Replay Level",
- "result.scores": "Level {0}   ·   Total {1}",
+ "result.scores": "Level score {0}   ·   Total {1}",
  "result.stats": "{0}  ·  Best combo {1}  ·  Time {2} s",
  "result.with_record": "{0}  ·  New record!",
  "select.boss": "BOSS",

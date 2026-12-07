@@ -289,7 +289,7 @@
  "result.perks_kept": "強化はこの挑戦の終わりまで続く",
  "result.pick": "強化を選ぶ →",
  "result.replay": "もう一度",
- "result.scores": "ステージ {0}   ·   合計 {1}",
+ "result.scores": "ステージスコア {0}   ·   合計 {1}",
  "result.stats": "{0}  ·  最大コンボ {1}  ·  タイム {2}秒",
  "result.with_record": "{0}  ·  新記録！",
  "select.boss": "ボス",

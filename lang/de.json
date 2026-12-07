@@ -289,7 +289,7 @@
  "result.perks_kept": "Boni bleiben bis zum Ende des Laufs",
  "result.pick": "Bonus wählen →",
  "result.replay": "Nochmal spielen",
- "result.scores": "Level {0}   ·   Gesamt {1}",
+ "result.scores": "Levelpunkte {0}   ·   Gesamt {1}",
  "result.stats": "{0}  ·  Beste Kombo {1}  ·  Zeit {2} s",
  "result.with_record": "{0}  ·  Neuer Rekord!",
  "select.boss": "BOSS",

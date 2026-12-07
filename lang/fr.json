@@ -289,7 +289,7 @@
  "result.perks_kept": "Les bonus durent jusqu'à la fin de la partie",
  "result.pick": "Choisir un bonus →",
  "result.replay": "Rejouer",
- "result.scores": "Niveau {0}   ·   Total {1}",
+ "result.scores": "Score du niveau {0}   ·   Total {1}",
  "result.stats": "{0}  ·  Meilleur combo {1}  ·  Temps {2} s",
  "result.with_record": "{0}  ·  Record !",
  "select.boss": "BOSS",

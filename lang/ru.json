@@ -289,7 +289,7 @@
  "result.perks_kept": "Усиления действуют до конца забега",
  "result.pick": "Выбрать усиление →",
  "result.replay": "Переиграть",
- "result.scores": "Уровень {0}   ·   Итого {1}",
+ "result.scores": "Очки уровня: {0}   ·   Итого {1}",
  "result.stats": "{0}  ·  Лучшее комбо {1}  ·  Время {2} с",
  "result.with_record": "{0}  ·  Новый рекорд!",
  "select.boss": "БОСС",

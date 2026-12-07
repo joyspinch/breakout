@@ -288,7 +288,7 @@ result.no_miss	노미스
 result.perks_kept	강화는 이번 판이 끝날 때까지 유지됩니다
 result.pick	강화 선택 →
 result.replay	다시 하기
-result.scores	스테이지 {0}   ·   총점 {1}
+result.scores	스테이지 점수 {0}   ·   총점 {1}
 result.stats	{0}  ·  최대 콤보 {1}  ·  시간 {2}초
 result.with_record	{0}  ·  신기록!
 select.boss	보스
