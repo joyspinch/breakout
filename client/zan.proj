@@ -2,3 +2,4 @@ name = breakout
 type = gui
 entry = src/BkApp.zan
 target = exe
+capabilities = ["Clipboard", "File", "Native", "Net", "Process"]

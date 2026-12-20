@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using Gui;
+using Zan.Gui;
 using Kit;
 
 // 棱镜破壁的程序化美术：多边形扫描线填充、砖块、挡板、道具胶囊、星星、锁。
